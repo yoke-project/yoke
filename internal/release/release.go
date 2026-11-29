@@ -591,24 +591,81 @@ func origin(releases string) string {
 	return u.Scheme + "://" + u.Host
 }
 
-// ToForge uploads the files to the tag's release on the forge, making the release when it does not yet
-// exist; a file already there is replaced, which changes nothing, since a build gives the same bytes.
+// ToForge hands the files to the tag's release on the forge, making the release when it does not yet
+// exist. A file the release already holds under the same name is left as it is when its bytes are the
+// same, and refused when they differ: what a release published is what the manifest names, and a run
+// that builds other bytes, from a tag moved to another commit or a build that is not reproducible, must
+// not replace it. A refusal hands over nothing.
 func ToForge(tag string, files []string) error {
-	var repository []string
-	if r := os.Getenv("GITHUB_REPOSITORY"); r != "" {
-		repository = []string{"-R", r}
-	}
-	gh := func(args ...string) error {
-		said, err := exec.Command("gh", append(args, repository...)...).CombinedOutput()
+	return toForge(func(args ...string) ([]byte, error) { return exec.Command("gh", args...).Output() },
+		os.Getenv("GITHUB_REPOSITORY"), tag, files)
+}
+
+// toForge is ToForge with the forge's command given, and the repository, empty for the checkout's own.
+func toForge(gh func(args ...string) ([]byte, error), repository, tag string, files []string) error {
+	run := func(args ...string) ([]byte, error) {
+		said, err := gh(args...)
 		if err != nil {
-			return fmt.Errorf("gh %s: %v\n%s", args[0], err, said)
+			if exit, ok := err.(*exec.ExitError); ok {
+				said = append(said, exit.Stderr...)
+			}
+			return nil, fmt.Errorf("gh %s: %v\n%s", args[0], err, said)
 		}
+		return said, nil
+	}
+	repo := []string{}
+	where := "repos/{owner}/{repo}"
+	if repository != "" {
+		repo = []string{"-R", repository}
+		where = "repos/" + repository
+	}
+	held, err := gh("api", where+"/releases/tags/"+tag)
+	if err != nil {
+		_, err := run(append(append([]string{"release", "create", tag, "--verify-tag", "--title", tag, "--notes", ""}, files...), repo...)...)
+		return err
+	}
+	var release struct {
+		Assets []struct {
+			Name   string `json:"name"`
+			Digest string `json:"digest"`
+		} `json:"assets"`
+	}
+	if err := json.Unmarshal(held, &release); err != nil {
+		return fmt.Errorf("the release %s as the forge states it: %v", tag, err)
+	}
+	digests := map[string]string{}
+	for _, a := range release.Assets {
+		digests[a.Name] = a.Digest
+	}
+	var missing []string
+	for _, f := range files {
+		held, ok := digests[filepath.Base(f)]
+		if !ok {
+			missing = append(missing, f)
+			continue
+		}
+		data, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		sum := sha256.Sum256(data)
+		if built := "sha256:" + hex.EncodeToString(sum[:]); held != built {
+			return fmt.Errorf("the release %s already holds %s as %s, and this run built %s: a published file is not replaced",
+				tag, filepath.Base(f), orNone(held), built)
+		}
+	}
+	if len(missing) == 0 {
 		return nil
 	}
-	if gh("release", "view", tag) != nil {
-		return gh(append([]string{"release", "create", tag, "--verify-tag", "--title", tag, "--notes", ""}, files...)...)
+	_, err = run(append(append([]string{"release", "upload", tag}, missing...), repo...)...)
+	return err
+}
+
+func orNone(digest string) string {
+	if digest == "" {
+		return "a file the forge states no digest for"
 	}
-	return gh(append([]string{"release", "upload", tag, "--clobber"}, files...)...)
+	return digest
 }
 
 // modulesArchive writes the vendor directory of the tagged tree as an archive beside the source archive,
