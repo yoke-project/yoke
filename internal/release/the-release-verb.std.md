@@ -95,3 +95,42 @@
 | **Precondition** | a commit tagged both `v0.1.0` and `proto/v0.2.0`, and a module proxy that serves each tagged tree as a zip of a known sha256; then the same proxy serving the programs module with no zip |
 | **Action** | run the verb at that commit; then again against the second proxy |
 | **Expected** | each module's line carries two digests, its `h1:` first and `sha256:` of the zip that proxy served second; the second run publishes no line for the programs module, exits non-zero and says the proxy served no zip |
+
+## yoke:the-release-verb.08 — a release not yet made is made with the files
+
+| Field | Value |
+| --- | --- |
+| **Cites** | prj_structure/85 §The release record · prj_structure/85 §The acts |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a forge on which the tag `v0.1.0` of `o/yk` has no release, and one file built |
+| **Action** | hand the file over to `v0.1.0` |
+| **Expected** | the forge was asked for that tag's release in `o/yk`, and told to make it with the file |
+
+## yoke:the-release-verb.09 — a file the release holds with the same bytes is left, and the others handed over
+
+| Field | Value |
+| --- | --- |
+| **Cites** | prj_structure/85 §The release record |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a release of `v0.1.0` that holds a source archive of a known `sha256:`; that archive built again with the same bytes, and a template archive it does not hold |
+| **Action** | hand both over; then the source archive alone |
+| **Expected** | the first uploads the template archive alone, and replaces nothing; the second hands nothing over and succeeds |
+
+## yoke:the-release-verb.10 — a file the release holds with other bytes is refused, and nothing is handed over
+
+| Field | Value |
+| --- | --- |
+| **Cites** | prj_structure/85 §The release record |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a release of `v0.1.0` that holds a source archive under a `sha256:` other than the one built now; then the same release stating no digest for it |
+| **Action** | hand over a template archive it does not hold and the source archive, in that order, against each |
+| **Expected** | each refuses, naming the source archive and saying a published file is not replaced, and hands nothing over, the template archive included |
