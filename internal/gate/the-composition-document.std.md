@@ -160,3 +160,16 @@
 | **Precondition** | a Plugin unit with a `unit` need whose name makes `needs/<unit>/<need>.sock` the longest path the deployment can produce, at 107 characters and then at 108 |
 | **Action** | check each at the start |
 | **Expected** | the first passes; the second gives `socket.path.ceiling`, naming the need's channel |
+
+## yoke:the-composition-document.13 — a family's member is measured at its longest
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/42.33 · arch/15-gate/06 §The two ceilings · arch/50-plugin-surface/07 §A family's members: offered by the unit, started by the Core |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a Plugin unit whose Manifest declares one family, its identifier as long as makes a member's subscriber path — the family, a dot, a key of 32 bytes, a subscriber — 107 characters, then 108 |
+| **Action** | the gate checks the composition at start |
+| **Expected** | 107 passes and 108 is refused `socket.path.ceiling`: a key the unit names at runtime is measured before anything runs, at its widest |

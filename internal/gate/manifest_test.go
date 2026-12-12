@@ -401,3 +401,118 @@ func TestAPluginSaysWhichUnitItNeedsWhatItUsesAndWhatItRewrites(t *testing.T) {
 		}
 	}
 }
+
+// std: yoke:the-manifest.14
+func TestAFamilyDeclaresAKindOfStream(t *testing.T) {
+	r, m := manifest(t, installed, `
+manifest: 1
+id: com.yoke.station.acquire
+protocol: 1
+streams:
+  - id: camera.frames
+  - id: camera.video
+    family: true
+    tolerates_loss: true
+    max_frame: 8388608
+    label: image/jpeg
+    stops_unwatched: true
+  - id: camera.audio
+    family: true
+    instances: 64
+capabilities:
+  - { name: a, governs: { stream: camera.frames } }
+  - { name: b, governs: { stream: camera.video } }
+  - { name: c, governs: { stream: camera.audio } }
+`)
+	if m == nil || len(r.Findings) != 0 {
+		t.Fatalf("no Manifest read: %v", codes(r))
+	}
+	got := map[string]gate.Stream{}
+	for _, s := range m.Streams {
+		got[s.ID] = s
+	}
+	if s := got["camera.frames"]; s.Family || s.Instances != 0 || s.Label != "" || s.StopsUnwatched {
+		t.Errorf("a stream that is not a family reads as %+v", s)
+	}
+	if s := got["camera.video"]; !s.Family || s.Instances != 8 || s.Label != "image/jpeg" || !s.StopsUnwatched || s.MaxFrame != 8<<20 {
+		t.Errorf("the family camera.video reads as %+v", s)
+	}
+	if s := got["camera.audio"]; !s.Family || s.Instances != 64 {
+		t.Errorf("the family camera.audio reads as %+v", s)
+	}
+	r, _ = manifest(t, installed, `
+manifest: 1
+id: com.yoke.station.acquire
+protocol: 1
+streams:
+  - id: camera.video
+    family: true
+    instances: 65
+  - id: camera.front
+  - id: camera.still
+    instances: 2
+  - id: camera.zero
+    family: true
+    instances: 0
+  - id: camera.labelled
+    label: "`+strings.Repeat("x", 65)+`"
+capabilities:
+  - { name: a, governs: { stream: camera.video } }
+  - { name: b, governs: { stream: camera.front } }
+  - { name: c, governs: { stream: camera.still } }
+  - { name: d, governs: { stream: camera.zero } }
+  - { name: e, governs: { stream: camera.labelled } }
+`)
+	refused := map[string]string{}
+	for _, f := range r.Findings {
+		refused[f.Location] = f.Code
+	}
+	for at, code := range map[string]string{
+		"streams.0.instances": "stream.family.instances",
+		"streams.2.instances": "stream.family.instances",
+		"streams.3.instances": "stream.family.instances",
+		"streams.4.label":     "stream.label",
+	} {
+		if refused[at] != code {
+			t.Errorf("%s: found %q, want %s (%v)", at, refused[at], code, codes(r))
+		}
+	}
+}
+
+// std: yoke:the-manifest.16
+func TestAStreamUnderAFamilyIsRefused(t *testing.T) {
+	r, _ := manifest(t, installed, `
+manifest: 1
+id: com.yoke.station.acquire
+protocol: 1
+streams:
+  - id: camera.video
+    family: true
+  - id: camera.video.front
+  - id: camera.videos
+capabilities:
+  - { name: a, governs: { stream: camera.video } }
+  - { name: b, governs: { stream: camera.video.front } }
+  - { name: c, governs: { stream: camera.videos } }
+`)
+	if got := codes(r); !slices.Equal(got, []string{"stream.family.shadowed"}) || r.Findings[0].Location != "streams.1.id" {
+		t.Errorf("a stream under a family gives %v", r.Findings)
+	}
+}
+
+// std: yoke:the-manifest.15
+func TestAMembersKeyAndALabelAreBounded(t *testing.T) {
+	for key, want := range map[string]bool{"usb-1-2": true, strings.Repeat("a", 32): true, strings.Repeat("a", 33): false, "": false, "Usb": false, "a.b": false, "a_b": false} {
+		if gate.KeyOK(key) != want {
+			t.Errorf("the key %q: %v, want %v", key, !want, want)
+		}
+	}
+	for label, want := range map[string]bool{"image/jpeg": true, "": true, strings.Repeat("x", 64): true, strings.Repeat("x", 65): false, "a\tb": false, "è": false} {
+		if gate.LabelOK(label) != want {
+			t.Errorf("the label %q: %v, want %v", label, !want, want)
+		}
+	}
+	if gate.Member("camera.video", "usb-1") != "camera.video.usb-1" {
+		t.Errorf("a member is not named <family>.<key>")
+	}
+}

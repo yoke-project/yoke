@@ -173,3 +173,42 @@
 | **Precondition** | a Manifest needing `unit:accounts` and `secret:refresh`, using `oauth.token` and the stream `oauth.status` of `accounts`, rewriting `refresh`, each use governed by a capability with a `use` block; then the same with, in turn: a `uses` entry carrying `commands`; a `uses` entry for a need not declared; the `unit` need with no `uses` entry; a use no capability governs; a `use` block naming a query `uses` does not list; `rewrites` naming a secret not needed |
 | **Action** | the Manifest is read |
 | **Expected** | the first is read into its needs, its uses and its rewrites with no finding; then `uses.key`, `uses.need.undeclared`, `uses.missing`, `uses.ungoverned`, `capability.use.undeclared` and `rewrites.undeclared`, each alone |
+
+## yoke:the-manifest.14 — a family declares a kind of stream
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/42.33 · specs/42.34 · specs/42.35 · arch/50-plugin-surface/02 §The four declared lists · arch/15-gate/06 §Phase 2 — internal joins |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a Manifest with a stream, a family declaring its tolerances, `max_frame`, `label` and `stops_unwatched`, and a family of 64 members; a second whose family has 65, whose stream not a family says how many members it has, whose family has 0, and whose label is 65 bytes |
+| **Action** | each Manifest is read |
+| **Expected** | the stream is no family and carries no label; the family has 8 members when it says nothing, and its label and `stops_unwatched` as written; the second's three counts are refused as `stream.family.instances` and its label as `stream.label`, each at its location |
+
+## yoke:the-manifest.15 — a member's key and a label are bounded
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/42.33 · specs/42.34 · arch/95-reference/01 |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | keys of 32 and 33 bytes, empty, with a capital, a dot and an underscore; labels empty, of 64 and 65 bytes, with a tab and with a letter outside ASCII |
+| **Action** | each is checked as the Core checks an offer |
+| **Expected** | a key of `[a-z0-9-]` from 1 to 32 bytes passes and no other; a label of printable ASCII up to 64 bytes passes, empty included, and no other; a member is named `<family>.<key>` |
+
+## yoke:the-manifest.16 — no declared stream lies under a family
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/42.35 · arch/50-plugin-surface/02 §What is refused, before anything runs · arch/15-gate/06 §Phase 2 — internal joins |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a Manifest declaring the family `camera.video`, a stream `camera.video.front` and a stream `camera.videos`, each governed |
+| **Action** | the Manifest is read |
+| **Expected** | one refusal, `stream.family.shadowed` at `streams.1.id`: a member's name would collide with the stream; `camera.videos` does not lie under the family |

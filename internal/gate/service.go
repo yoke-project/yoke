@@ -302,13 +302,18 @@ func (c *checker) hostFacts() bool {
 			if m := c.manifests[u.Plugin]; m != nil {
 				needs = m.Needs
 				for _, s := range m.Streams {
+					id := s.ID
+					if s.Family {
+						// A family's member is measured at its longest: the family, a dot and the widest key.
+						id = Member(s.ID, strings.Repeat("k", KeyWidth))
+					}
 					// A stream that tolerates loss may be carried on a ring, whose label derives from the
 					// instance, the unit and the stream.
-					if label := "yoke-" + h.Instance + "-" + name + "-" + s.ID; s.ToleratesLoss && len(label) > len(longestLabel) {
+					if label := "yoke-" + h.Instance + "-" + name + "-" + id; s.ToleratesLoss && len(label) > len(longestLabel) {
 						longestLabel = label
 					}
-					fits(filepath.Join(h.RuntimeRoot, "plugins", name, "streams", s.ID+".sock"))
-					fits(filepath.Join(h.RuntimeRoot, "plugins", name, "subscribers", s.ID, strings.Repeat("0", SubscriberWidth)))
+					fits(filepath.Join(h.RuntimeRoot, "plugins", name, "streams", id+".sock"))
+					fits(filepath.Join(h.RuntimeRoot, "plugins", name, "subscribers", id, strings.Repeat("0", SubscriberWidth)))
 				}
 			}
 		}
