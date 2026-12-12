@@ -164,6 +164,12 @@ type instruction struct {
 
 func (f *fakeSessions) Offers(string) streams.Offers { return streams.Offers{} }
 
+func (f *fakeSessions) Member(string, string) (session.Offered, bool) {
+	return session.Offered{}, false
+}
+
+func (f *fakeSessions) Offered(string) []session.Offered { return nil }
+
 func (f *fakeSessions) Open(id string) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()

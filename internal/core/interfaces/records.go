@@ -41,6 +41,11 @@ func (s *Surface) unitRecord(id string) *interfacev1.UnitRecord {
 	if s.cfg.Active != nil {
 		r.Observed.Streams = s.cfg.Active(id)
 	}
+	if s.cfg.Sessions != nil {
+		for _, o := range s.cfg.Sessions.Offered(id) {
+			r.Observed.Offered = append(r.Observed.Offered, &interfacev1.OfferedStream{Stream: o.Stream, Family: o.Family, Label: o.Label})
+		}
+	}
 	if kind == unit.Plugin && s.cfg.Granted != nil {
 		r.Addressed.Streams, r.Addressed.Commands, r.Addressed.Queries = s.cfg.Granted(id)
 	}

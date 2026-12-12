@@ -56,6 +56,10 @@ type Sessions interface {
 	Instruct(ctx context.Context, unit string, c *pluginv1.Control) (*pluginv1.Ack, error)
 	// Granted is the scope a unit's Session holds: the streams, commands and queries it was granted.
 	Granted(unit string) (streams, commands, queries []string)
+	// Member is a member of one of a unit's families its Session offered, and false for any other.
+	Member(unit, stream string) (session.Offered, bool)
+	// Offered are the members a unit's Session offered.
+	Offered(unit string) []session.Offered
 }
 
 // Transports are the streams' own transports.

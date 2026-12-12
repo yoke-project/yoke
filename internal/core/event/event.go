@@ -102,6 +102,8 @@ var declared = map[string]Class{
 	"unit.question.chained":      Edge,
 	"unit.stream.activated":      Level,
 	"unit.stream.stopped":        Level,
+	"unit.stream.offered":        Level,
+	"unit.stream.withdrawn":      Level,
 	"document.resolved":          Level,
 	"document.rejected":          Edge,
 	"connection.opened":          Level,
@@ -252,6 +254,22 @@ func StreamStopped(unitID string, incarnation uint64, stream, reason string, ask
 		severity = Routine
 	}
 	return concluded("unit.stream.stopped", UnitSubject(unitID, incarnation), severity, map[string]any{"stream": stream, "reason": reason})
+}
+
+// StreamOffered is the Session's conclusion that a unit offered a member of one of its families: the member
+// may now be started. The label is carried where the member has one, and never read.
+func StreamOffered(unitID string, incarnation uint64, stream, family, label string) Event {
+	d := map[string]any{"stream": stream, "family": family}
+	if label != "" {
+		d["label"] = label
+	}
+	return concluded("unit.stream.offered", UnitSubject(unitID, incarnation), Routine, d)
+}
+
+// StreamWithdrawn is the Session's conclusion that a member no longer exists: withdrawn by the unit, or by
+// its Session ending.
+func StreamWithdrawn(unitID string, incarnation uint64, stream, family, reason string) Event {
+	return concluded("unit.stream.withdrawn", UnitSubject(unitID, incarnation), Routine, map[string]any{"stream": stream, "family": family, "reason": reason})
 }
 
 // InstanceReady is the trunk's conclusion that the instance became observable.

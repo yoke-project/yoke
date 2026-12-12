@@ -82,3 +82,16 @@
 | **Precondition** | `yoke-core` built, with a composition declaring a local channel and a Plugin unit of a program that registers, opens its Session, reports its health and acknowledges a command as done with a line |
 | **Action** | on the operator projection, grant the plugin its command's capability and restart the unit; then attach to the channel and command the unit |
 | **Expected** | the command is answered with the unit's acknowledgement, done, carrying its line |
+
+## yoke:channel-operations.07 — a client starts a member of a family, never the family, and the unit's record lists what it offers
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/70.61 · specs/50.116 · arch/70-interface-surface/07 §Two acts, and they are not the same one · arch/70-interface-surface/05 §What a channel sees |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | an attachment, and a running Plugin unit whose Plugin declares the family `camera.video`, granted, nothing offered |
+| **Action** | `stream.start` the family; `stream.start` the member `camera.video.usb-1`; the unit offers it; `stream.start` it again; `read` the unit |
+| **Expected** | the first two are refused `scope.undeclared`, each naming what was asked; the third is answered with the unit's acknowledgement after it was handed the member's activation; the unit's record lists the member offered, with its family and its label |

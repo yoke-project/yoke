@@ -200,3 +200,16 @@
 | **Action** | the producer publishes three frames, and the stream is stopped; it is opened again with a consumer the Core relays to beside the first, three frames are published, and it is stopped |
 | **Expected** | the first stop counts three frames and none relayed; the relayed consumer is given the second activation's three frames in order, and the second stop counts three frames, three relayed |
 
+
+## yoke:a-streams-transport.16 — a withdrawn member stops, and its deliveries end rather than wait
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/50.115 · specs/70.62 · arch/50-plugin-surface/07 §A family's members: offered by the unit, started by the Core · arch/70-interface-surface/07 §What ends a delivery |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a member of a family flowing with a delivery, and a second member offered and never started with one |
+| **Action** | both are withdrawn |
+| **Expected** | the first's transport is gone and its stop published once, reason `withdrawn`, at severity 10; both deliveries are released, where a stopped stream would have kept them; nothing of the unit is open |

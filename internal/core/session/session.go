@@ -21,6 +21,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -31,6 +33,7 @@ import (
 	"github.com/yoke-project/yoke/internal/core/event"
 	"github.com/yoke-project/yoke/internal/core/scope"
 	"github.com/yoke-project/yoke/internal/core/unit"
+	"github.com/yoke-project/yoke/internal/gate"
 )
 
 // Admitted is what admission issued with a Session identity: whose it is, the heartbeat terms, and the
@@ -42,6 +45,24 @@ type Admitted struct {
 	Interval    time.Duration
 	Tolerance   uint32
 	Scope       *scope.Scope
+	// Families are the Manifest's families, by identifier: what an offer is checked against.
+	Families map[string]Family
+}
+
+// Family is what a family declares that an offer is checked against.
+type Family struct {
+	Instances int
+	MaxFrame  int64
+	Label     string
+}
+
+// Offered is a member of a family a unit offered: <family>.<key>, and what it carries for this member.
+type Offered struct {
+	Stream, Family, Key string
+	// MaxFrame is the member's: the family's, or the smaller one the offer named.
+	MaxFrame int64
+	// Label is the member's: the offer's, or the family's.
+	Label string
 }
 
 // Refused is a sending the Core declined where it was asked for, with the code a unit would have been
@@ -62,8 +83,10 @@ type UnitFailed struct {
 func (u *UnitFailed) Error() string { return "the unit failed it, " + u.Code + ": " + u.Message }
 
 // permitted checks what the Core would send against the unit's grant: a command, a question, and a
-// stream's activation or stop each name an object a capability governs.
-func permitted(sc *scope.Scope, e *pluginv1.Envelope) error {
+// stream's activation or stop each name an object a capability governs. A family's member is in scope by
+// two memberships: its family granted, and the member offered.
+func permitted(l *live, e *pluginv1.Envelope) error {
+	sc := l.terms.Scope
 	var kind scope.Kind
 	var id string
 	switch c, q := e.GetControl(), e.GetQuery().GetQuestion(); {
@@ -77,6 +100,11 @@ func permitted(sc *scope.Scope, e *pluginv1.Envelope) error {
 		kind, id = scope.Query, q.GetType()
 	default:
 		return nil
+	}
+	if kind == scope.Stream {
+		if o, offered := l.offered[id]; offered {
+			id = o.Family
+		}
 	}
 	if code := sc.Check(kind, id); code != pluginv1.Code_CODE_UNSPECIFIED {
 		return &Refused{Code: code, Reason: fmt.Sprintf("the unit's grant does not cover the %s %s", kind, id)}
@@ -92,7 +120,10 @@ type Config struct {
 	Observe func(unitID string, in unit.Input)
 	// Publish is told what the Core concludes from a unit's report. Optional.
 	Publish func(event.Event)
-	Log     *slog.Logger
+	// Withdrawn is told a member the unit withdrew, before the withdrawal is announced: whatever carries it
+	// ends. Optional.
+	Withdrawn func(unitID, stream string)
+	Log       *slog.Logger
 }
 
 // Service serves Sessions.
@@ -125,6 +156,8 @@ type live struct {
 	timer     *time.Timer
 	ended     bool
 	lost      bool
+	// The members of the unit's families it has offered and not withdrawn, by stream identifier.
+	offered map[string]Offered
 	// The unit's condition, as its health reports last graded it; none until it reports.
 	reported bool
 	grade    int
@@ -202,7 +235,7 @@ func (s *Service) opening(e *pluginv1.Envelope) (*live, bool) {
 	}
 	s.used[e.SessionId] = true
 	l := &live{id: e.SessionId, terms: admitted, out: make(chan *pluginv1.Envelope, 64), done: make(chan struct{}),
-		seen: map[string]bool{e.MessageId: true}, sent: map[string]bool{}, exchanges: map[string]*exchange{}}
+		seen: map[string]bool{e.MessageId: true}, sent: map[string]bool{}, exchanges: map[string]*exchange{}, offered: map[string]Offered{}}
 	s.open[l.id] = l
 	l.timer = time.AfterFunc(window(admitted), func() {
 		s.end(l, "revoked", pluginv1.SessionMessage_Revoked_CAUSE_LIVENESS_LOST, "no heartbeat arrived within the terms admission set")
@@ -314,6 +347,28 @@ func (s *Service) receive(l *live, e *pluginv1.Envelope) {
 		s.end(l, "closed", 0, "")
 	case e.GetSession().GetOpen() != nil:
 		s.end(l, "revoked", pluginv1.SessionMessage_Revoked_CAUSE_PROTOCOL_FAILURE, "a Session is opened once")
+	case e.GetSession().GetStreamOffer() != nil:
+		o, code, reason := s.offer(l, e.GetSession().GetStreamOffer())
+		if code != pluginv1.Code_CODE_UNSPECIFIED {
+			refuse(code, e.MessageId, "%s", reason)
+			return
+		}
+		s.cfg.Log.Info("session", "unit", l.terms.Unit, "offered", o.Stream)
+		if s.cfg.Publish != nil {
+			s.cfg.Publish(event.StreamOffered(l.terms.Unit, l.terms.Incarnation, o.Stream, o.Family, o.Label))
+		}
+	case e.GetSession().GetStreamWithdraw() != nil:
+		w := e.GetSession().GetStreamWithdraw()
+		stream := gate.Member(w.GetFamily(), w.GetKey())
+		s.mu.Lock()
+		o, offered := l.offered[stream]
+		delete(l.offered, stream)
+		s.mu.Unlock()
+		if !offered {
+			refuse(pluginv1.Code_CODE_STREAM_MEMBER_UNKNOWN, e.MessageId, "the member %s is not offered", stream)
+			return
+		}
+		s.withdrawn(l, o, "withdrawn")
 	case e.GetData() != nil:
 		refuse(pluginv1.Code_CODE_STREAM_INACTIVE, e.MessageId, "data travels on its stream's own transport, never on the Session")
 	case e.GetAck() != nil:
@@ -419,7 +474,7 @@ func (s *Service) Send(id string, e *pluginv1.Envelope) (string, error) {
 	if !ok || l.ended {
 		return "", errors.New("no such Session is open")
 	}
-	if err := permitted(l.terms.Scope, e); err != nil {
+	if err := permitted(l, e); err != nil {
 		return "", err
 	}
 	return s.queue(l, e), nil
@@ -454,7 +509,7 @@ func (s *Service) issue(ctx context.Context, id string, e *pluginv1.Envelope) (*
 		s.mu.Unlock()
 		return nil, errors.New("no such Session is open")
 	}
-	if err := permitted(l.terms.Scope, e); err != nil {
+	if err := permitted(l, e); err != nil {
 		s.mu.Unlock()
 		return nil, err
 	}
@@ -515,6 +570,102 @@ func (s *Service) Of(unitID string) (string, bool) {
 	return "", false
 }
 
+// offer checks an offer in the order the contract gives and records it, or says the first check it failed.
+func (s *Service) offer(l *live, o *pluginv1.SessionMessage_StreamOffer) (Offered, pluginv1.Code, string) {
+	family, key := o.GetFamily(), o.GetKey()
+	f, declared := l.terms.Families[family]
+	switch {
+	case !declared:
+		return Offered{}, pluginv1.Code_CODE_SCOPE_UNDECLARED, fmt.Sprintf("the unit's Plugin declares no family %s", family)
+	case l.terms.Scope.Check(scope.Stream, family) != pluginv1.Code_CODE_UNSPECIFIED:
+		return Offered{}, pluginv1.Code_CODE_SCOPE_WITHHELD, fmt.Sprintf("the family %s is declared and not granted", family)
+	case !gate.KeyOK(key):
+		return Offered{}, pluginv1.Code_CODE_STREAM_MEMBER_KEY, fmt.Sprintf("the key %q is not [a-z0-9-], 1 to %d bytes", key, gate.KeyWidth)
+	}
+	member := Offered{Stream: gate.Member(family, key), Family: family, Key: key, MaxFrame: f.MaxFrame, Label: f.Label}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	count := 0
+	for _, other := range l.offered {
+		if other.Family == family {
+			count++
+		}
+	}
+	switch {
+	case l.offered[member.Stream].Stream != "":
+		return Offered{}, pluginv1.Code_CODE_STREAM_MEMBER_OFFERED, fmt.Sprintf("the member %s is already offered", member.Stream)
+	case count >= f.Instances:
+		return Offered{}, pluginv1.Code_CODE_STREAM_FAMILY_FULL, fmt.Sprintf("the family %s already has its %d members", family, f.Instances)
+	case o.GetMaxFrame() > uint64(f.MaxFrame):
+		return Offered{}, pluginv1.Code_CODE_STREAM_MEMBER_MAX_FRAME, fmt.Sprintf("the member's largest frame, %d bytes, is above the family's %d", o.GetMaxFrame(), f.MaxFrame)
+	case !gate.LabelOK(o.GetLabel()):
+		return Offered{}, pluginv1.Code_CODE_STREAM_MEMBER_LABEL, fmt.Sprintf("the label %q is not printable ASCII of at most %d bytes", o.GetLabel(), gate.LabelCeiling)
+	}
+	if o.GetMaxFrame() > 0 {
+		member.MaxFrame = int64(o.GetMaxFrame())
+	}
+	if o.GetLabel() != "" {
+		member.Label = o.GetLabel()
+	}
+	l.offered[member.Stream] = member
+	return member, pluginv1.Code_CODE_UNSPECIFIED, ""
+}
+
+// withdrawn ends a member: what carries it first, then the announcement.
+func (s *Service) withdrawn(l *live, o Offered, reason string) {
+	if s.cfg.Withdrawn != nil {
+		s.cfg.Withdrawn(l.terms.Unit, o.Stream)
+	}
+	s.cfg.Log.Info("session", "unit", l.terms.Unit, "withdrawn", o.Stream, "reason", reason)
+	if s.cfg.Publish != nil {
+		s.cfg.Publish(event.StreamWithdrawn(l.terms.Unit, l.terms.Incarnation, o.Stream, o.Family, reason))
+	}
+}
+
+// withdrawAll ends every member a Session held, which ended: in the order of their identities.
+func (s *Service) withdrawAll(l *live) {
+	s.mu.Lock()
+	var all []Offered
+	for _, o := range l.offered {
+		all = append(all, o)
+	}
+	l.offered = map[string]Offered{}
+	s.mu.Unlock()
+	slices.SortFunc(all, func(a, b Offered) int { return strings.Compare(a.Stream, b.Stream) })
+	for _, o := range all {
+		s.withdrawn(l, o, "session")
+	}
+}
+
+// Member is a member a unit's open Session has offered, by its stream identifier, and false for any other.
+func (s *Service) Member(unitID, stream string) (Offered, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, l := range s.open {
+		if l.terms.Unit == unitID && !l.ended {
+			o, ok := l.offered[stream]
+			return o, ok
+		}
+	}
+	return Offered{}, false
+}
+
+// Offered are the members a unit's open Session has offered, in the order of their identities.
+func (s *Service) Offered(unitID string) []Offered {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []Offered
+	for _, l := range s.open {
+		if l.terms.Unit == unitID && !l.ended {
+			for _, o := range l.offered {
+				out = append(out, o)
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b Offered) int { return strings.Compare(a.Stream, b.Stream) })
+	return out
+}
+
 // Granted are the streams, commands and queries a unit's open Session was granted at its admission:
 // what a channel may address on it. A unit with no Session is granted nothing.
 func (s *Service) Granted(unitID string) (streams, commands, queries []string) {
@@ -523,7 +674,15 @@ func (s *Service) Granted(unitID string) (streams, commands, queries []string) {
 	for _, l := range s.open {
 		if l.terms.Unit == unitID && !l.ended {
 			sc := l.terms.Scope
-			return sc.Granted(scope.Stream), sc.Granted(scope.Command), sc.Granted(scope.Query)
+			streams = sc.Granted(scope.Stream)
+			// A member offered is addressable where its family was granted.
+			for id, o := range l.offered {
+				if sc.Check(scope.Stream, o.Family) == pluginv1.Code_CODE_UNSPECIFIED {
+					streams = append(streams, id)
+				}
+			}
+			slices.Sort(streams)
+			return streams, sc.Granted(scope.Command), sc.Granted(scope.Query)
 		}
 	}
 	return nil, nil, nil
@@ -569,14 +728,20 @@ func (s *Service) UseGranted(unitID, need, of, id string) bool {
 // nothing is told to it.
 func (s *Service) Forget(unitID string) {
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	var forgotten []*live
 	for id, l := range s.open {
 		if l.terms.Unit == unitID && !l.ended {
 			l.ended = true
 			l.timer.Stop()
 			delete(s.open, id)
 			close(l.done)
+			forgotten = append(forgotten, l)
 		}
+	}
+	s.mu.Unlock()
+	// The members it offered go with it.
+	for _, l := range forgotten {
+		s.withdrawAll(l)
 	}
 }
 
@@ -608,6 +773,8 @@ func (s *Service) end(l *live, how string, cause pluginv1.SessionMessage_Revoked
 	}
 	s.cfg.Log.Info("session", attrs...)
 	s.observe(l.terms.Unit, unit.SessionEnded{Withdrawn: how == "revoked" && cause == pluginv1.SessionMessage_Revoked_CAUSE_PLUGIN_DISABLED})
+	// A Session that ends withdraws every member it offered.
+	s.withdrawAll(l)
 	// The stream closes once the machine has concluded, so whoever sees it close sees the conclusion.
 	close(l.done)
 }
