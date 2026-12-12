@@ -65,6 +65,7 @@ func FamilyCases() []Case {
 			Run:          healthCarried},
 	}
 	cases = append(cases, StreamCases()...)
+	cases = append(cases, MemberCases()...)
 	cases = append(cases, UsePluginCases()...)
 	return append(cases,
 		Case{Contract: "plugin", ID: "yoke:plugin.12", Title: "disabling the plugin revokes the Session, and the process ends",
