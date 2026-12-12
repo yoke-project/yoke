@@ -80,7 +80,7 @@ type Stream struct {
 const (
 	InstancesDefault = 8
 	InstancesCeiling = 64
-	KeyWidth         = 32
+	KeyWidth         = 16
 	LabelCeiling     = 64
 )
 
