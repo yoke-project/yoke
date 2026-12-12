@@ -73,18 +73,20 @@ class UnitRecord(_message.Message):
         plugin: str
         def __init__(self, identity: _Optional[str] = ..., kind: _Optional[str] = ..., backend: _Optional[str] = ..., plugin: _Optional[str] = ...) -> None: ...
     class Observed(_message.Message):
-        __slots__ = ("state", "incarnation", "since", "condition", "streams")
+        __slots__ = ("state", "incarnation", "since", "condition", "streams", "offered")
         STATE_FIELD_NUMBER: _ClassVar[int]
         INCARNATION_FIELD_NUMBER: _ClassVar[int]
         SINCE_FIELD_NUMBER: _ClassVar[int]
         CONDITION_FIELD_NUMBER: _ClassVar[int]
         STREAMS_FIELD_NUMBER: _ClassVar[int]
+        OFFERED_FIELD_NUMBER: _ClassVar[int]
         state: str
         incarnation: int
         since: _timestamp_pb2.Timestamp
         condition: Condition
         streams: _containers.RepeatedScalarFieldContainer[str]
-        def __init__(self, state: _Optional[str] = ..., incarnation: _Optional[int] = ..., since: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., condition: _Optional[_Union[Condition, _Mapping]] = ..., streams: _Optional[_Iterable[str]] = ...) -> None: ...
+        offered: _containers.RepeatedCompositeFieldContainer[OfferedStream]
+        def __init__(self, state: _Optional[str] = ..., incarnation: _Optional[int] = ..., since: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., condition: _Optional[_Union[Condition, _Mapping]] = ..., streams: _Optional[_Iterable[str]] = ..., offered: _Optional[_Iterable[_Union[OfferedStream, _Mapping]]] = ...) -> None: ...
     DECLARED_FIELD_NUMBER: _ClassVar[int]
     OBSERVED_FIELD_NUMBER: _ClassVar[int]
     PLUGIN_FIELD_NUMBER: _ClassVar[int]
@@ -92,6 +94,16 @@ class UnitRecord(_message.Message):
     observed: UnitRecord.Observed
     plugin: PluginRecord
     def __init__(self, declared: _Optional[_Union[UnitRecord.Declared, _Mapping]] = ..., observed: _Optional[_Union[UnitRecord.Observed, _Mapping]] = ..., plugin: _Optional[_Union[PluginRecord, _Mapping]] = ...) -> None: ...
+
+class OfferedStream(_message.Message):
+    __slots__ = ("stream", "family", "label")
+    STREAM_FIELD_NUMBER: _ClassVar[int]
+    FAMILY_FIELD_NUMBER: _ClassVar[int]
+    LABEL_FIELD_NUMBER: _ClassVar[int]
+    stream: str
+    family: str
+    label: str
+    def __init__(self, stream: _Optional[str] = ..., family: _Optional[str] = ..., label: _Optional[str] = ...) -> None: ...
 
 class Condition(_message.Message):
     __slots__ = ("grade", "line", "since")

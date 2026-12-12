@@ -165,7 +165,10 @@ type RegisterRequest struct {
 	Declared *Surface `protobuf:"bytes,8,opt,name=declared,proto3" json:"declared,omitempty"`
 	// The transports this library offers beyond the ordered and the framed, which every library speaks.
 	// The Core activates a stream that tolerates loss on the shared object only for a library that names it.
-	Transports    []Control_Activate_Transport `protobuf:"varint,9,rep,packed,name=transports,proto3,enum=yoke.plugin.v1.Control_Activate_Transport" json:"transports,omitempty"`
+	Transports []Control_Activate_Transport `protobuf:"varint,9,rep,packed,name=transports,proto3,enum=yoke.plugin.v1.Control_Activate_Transport" json:"transports,omitempty"`
+	// Whether this library offers families of streams: offers and withdraws their members. A Manifest
+	// declaring a family is refused at the consistency stage for a library that does not.
+	Families      bool `protobuf:"varint,10,opt,name=families,proto3" json:"families,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -261,6 +264,13 @@ func (x *RegisterRequest) GetTransports() []Control_Activate_Transport {
 		return x.Transports
 	}
 	return nil
+}
+
+func (x *RegisterRequest) GetFamilies() bool {
+	if x != nil {
+		return x.Families
+	}
+	return false
 }
 
 // Five lists of identifiers: a declared surface, a granted scope, or what was withheld from one.
@@ -503,7 +513,7 @@ var File_yoke_plugin_v1_register_proto protoreflect.FileDescriptor
 
 const file_yoke_plugin_v1_register_proto_rawDesc = "" +
 	"\n" +
-	"\x1dyoke/plugin/v1/register.proto\x12\x0eyoke.plugin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dyoke/plugin/v1/families.proto\"\xd2\x02\n" +
+	"\x1dyoke/plugin/v1/register.proto\x12\x0eyoke.plugin.v1\x1a\x1egoogle/protobuf/duration.proto\x1a\x1dyoke/plugin/v1/families.proto\"\xee\x02\n" +
 	"\x0fRegisterRequest\x12\x16\n" +
 	"\x06plugin\x18\x01 \x01(\tR\x06plugin\x12\x12\n" +
 	"\x04unit\x18\x02 \x01(\tR\x04unit\x12\x14\n" +
@@ -515,7 +525,9 @@ const file_yoke_plugin_v1_register_proto_rawDesc = "" +
 	"\bdeclared\x18\b \x01(\v2\x17.yoke.plugin.v1.SurfaceR\bdeclared\x12J\n" +
 	"\n" +
 	"transports\x18\t \x03(\x0e2*.yoke.plugin.v1.Control.Activate.TransportR\n" +
-	"transports\"\x9f\x01\n" +
+	"transports\x12\x1a\n" +
+	"\bfamilies\x18\n" +
+	" \x01(\bR\bfamilies\"\x9f\x01\n" +
 	"\aSurface\x12\"\n" +
 	"\fcapabilities\x18\x01 \x03(\tR\fcapabilities\x12\x18\n" +
 	"\astreams\x18\x02 \x03(\tR\astreams\x12\x1a\n" +

@@ -49,6 +49,18 @@ pub enum Code {
     CommandUnknown = 22,
     /// A response names a question that was never asked.
     QueryUnknown = 23,
+    /// An offered key is not \[a-z0-9-\], 1 to 32 bytes.
+    StreamMemberKey = 24,
+    /// The key is already offered.
+    StreamMemberOffered = 25,
+    /// A withdrawal names a key not offered.
+    StreamMemberUnknown = 26,
+    /// An offered max_frame is above the family's.
+    StreamMemberMaxFrame = 27,
+    /// An offered label is not printable ASCII, or is longer than 64 bytes.
+    StreamMemberLabel = 28,
+    /// The family already has as many members as its instances.
+    StreamFamilyFull = 29,
 }
 impl Code {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -83,6 +95,12 @@ impl Code {
             Self::StreamInactive => "CODE_STREAM_INACTIVE",
             Self::CommandUnknown => "CODE_COMMAND_UNKNOWN",
             Self::QueryUnknown => "CODE_QUERY_UNKNOWN",
+            Self::StreamMemberKey => "CODE_STREAM_MEMBER_KEY",
+            Self::StreamMemberOffered => "CODE_STREAM_MEMBER_OFFERED",
+            Self::StreamMemberUnknown => "CODE_STREAM_MEMBER_UNKNOWN",
+            Self::StreamMemberMaxFrame => "CODE_STREAM_MEMBER_MAX_FRAME",
+            Self::StreamMemberLabel => "CODE_STREAM_MEMBER_LABEL",
+            Self::StreamFamilyFull => "CODE_STREAM_FAMILY_FULL",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -122,6 +140,12 @@ impl Code {
             "CODE_STREAM_INACTIVE" => Some(Self::StreamInactive),
             "CODE_COMMAND_UNKNOWN" => Some(Self::CommandUnknown),
             "CODE_QUERY_UNKNOWN" => Some(Self::QueryUnknown),
+            "CODE_STREAM_MEMBER_KEY" => Some(Self::StreamMemberKey),
+            "CODE_STREAM_MEMBER_OFFERED" => Some(Self::StreamMemberOffered),
+            "CODE_STREAM_MEMBER_UNKNOWN" => Some(Self::StreamMemberUnknown),
+            "CODE_STREAM_MEMBER_MAX_FRAME" => Some(Self::StreamMemberMaxFrame),
+            "CODE_STREAM_MEMBER_LABEL" => Some(Self::StreamMemberLabel),
+            "CODE_STREAM_FAMILY_FULL" => Some(Self::StreamFamilyFull),
             _ => None,
         }
     }
@@ -154,7 +178,7 @@ impl Contract {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SessionMessage {
-    #[prost(oneof = "session_message::Kind", tags = "1, 2, 3")]
+    #[prost(oneof = "session_message::Kind", tags = "1, 2, 3, 4, 5")]
     pub kind: ::core::option::Option<session_message::Kind>,
 }
 /// Nested message and enum types in `SessionMessage`.
@@ -221,6 +245,28 @@ pub mod session_message {
             }
         }
     }
+    /// From the unit: a member of a family it declared, named <family>.<key>, may now be started. Creates no
+    /// transport. The key is \[a-z0-9-\], 1 to 32 bytes. max_frame, where not zero, lowers the family's for
+    /// this member; label, where not empty, replaces the family's: a media type the Core never reads.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct StreamOffer {
+        #[prost(string, tag = "1")]
+        pub family: ::prost::alloc::string::String,
+        #[prost(string, tag = "2")]
+        pub key: ::prost::alloc::string::String,
+        #[prost(uint64, tag = "3")]
+        pub max_frame: u64,
+        #[prost(string, tag = "4")]
+        pub label: ::prost::alloc::string::String,
+    }
+    /// From the unit: the member no longer exists. Stopped if it flows; its deliveries end.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    pub struct StreamWithdraw {
+        #[prost(string, tag = "1")]
+        pub family: ::prost::alloc::string::String,
+        #[prost(string, tag = "2")]
+        pub key: ::prost::alloc::string::String,
+    }
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Kind {
         #[prost(message, tag = "1")]
@@ -229,6 +275,10 @@ pub mod session_message {
         Close(Close),
         #[prost(message, tag = "3")]
         Revoked(Revoked),
+        #[prost(message, tag = "4")]
+        StreamOffer(StreamOffer),
+        #[prost(message, tag = "5")]
+        StreamWithdraw(StreamWithdraw),
     }
 }
 /// From the Core: what this unit should do.
@@ -512,6 +562,10 @@ pub struct RegisterRequest {
     /// The Core activates a stream that tolerates loss on the shared object only for a library that names it.
     #[prost(enumeration = "control::activate::Transport", repeated, tag = "9")]
     pub transports: ::prost::alloc::vec::Vec<i32>,
+    /// Whether this library offers families of streams: offers and withdraws their members. A Manifest
+    /// declaring a family is refused at the consistency stage for a library that does not.
+    #[prost(bool, tag = "10")]
+    pub families: bool,
 }
 /// Five lists of identifiers: a declared surface, a granted scope, or what was withheld from one.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

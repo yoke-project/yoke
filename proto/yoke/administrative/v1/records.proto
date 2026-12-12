@@ -56,11 +56,21 @@ message UnitRecord {
     Condition condition = 4;
     // The streams currently activated.
     repeated string streams = 5;
+    // The members of its families currently offered.
+    repeated OfferedStream offered = 6;
   }
   Declared declared = 1;
   Observed observed = 2;
   // For a Plugin unit: its plugin's record, beside its own.
   PluginRecord plugin = 3;
+}
+
+// A member of a family a unit offered: <family>.<key>, its family, and its label where it has one — a
+// media type the Core carries and never reads.
+message OfferedStream {
+  string stream = 1;
+  string family = 2;
+  string label = 3;
 }
 
 // A unit's own account of how well it is.

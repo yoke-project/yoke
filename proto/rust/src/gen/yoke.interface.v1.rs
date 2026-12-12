@@ -253,14 +253,14 @@ pub struct Filter {
     #[prost(bool, tag = "7")]
     pub occurrence_prefix: bool,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Record {
     #[prost(oneof = "record::Subject", tags = "1, 2, 3")]
     pub subject: ::core::option::Option<record::Subject>,
 }
 /// Nested message and enum types in `Record`.
 pub mod record {
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Subject {
         #[prost(message, tag = "1")]
         Instance(super::InstanceRecord),
@@ -279,7 +279,7 @@ pub struct InstanceRecord {
     #[prost(message, optional, tag = "3")]
     pub since: ::core::option::Option<::prost_types::Timestamp>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UnitRecord {
     #[prost(message, optional, tag = "1")]
     pub declared: ::core::option::Option<unit_record::Declared>,
@@ -298,7 +298,7 @@ pub mod unit_record {
         #[prost(string, tag = "2")]
         pub kind: ::prost::alloc::string::String,
     }
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct Observed {
         #[prost(string, tag = "1")]
         pub state: ::prost::alloc::string::String,
@@ -313,6 +313,9 @@ pub mod unit_record {
         /// The streams currently activated.
         #[prost(string, repeated, tag = "5")]
         pub streams: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        /// The members of its families currently offered.
+        #[prost(message, repeated, tag = "6")]
+        pub offered: ::prost::alloc::vec::Vec<super::OfferedStream>,
     }
     /// What a channel may address on a Plugin unit: the objects its plugin was granted. Empty on any other.
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -324,6 +327,17 @@ pub mod unit_record {
         #[prost(string, repeated, tag = "3")]
         pub queries: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     }
+}
+/// A member of a family a unit offered: <family>.<key>, its family, and its label where it has one — a
+/// media type the Core carries and never reads.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OfferedStream {
+    #[prost(string, tag = "1")]
+    pub stream: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub family: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub label: ::prost::alloc::string::String,
 }
 /// A unit's own account of how well it is.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

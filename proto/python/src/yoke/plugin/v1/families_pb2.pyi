@@ -8,7 +8,7 @@ from typing import ClassVar as _ClassVar, Optional as _Optional, Union as _Union
 DESCRIPTOR: _descriptor.FileDescriptor
 
 class SessionMessage(_message.Message):
-    __slots__ = ("open", "close", "revoked")
+    __slots__ = ("open", "close", "revoked", "stream_offer", "stream_withdraw")
     class Open(_message.Message):
         __slots__ = ()
         def __init__(self) -> None: ...
@@ -34,13 +34,35 @@ class SessionMessage(_message.Message):
         cause: SessionMessage.Revoked.Cause
         line: str
         def __init__(self, cause: _Optional[_Union[SessionMessage.Revoked.Cause, str]] = ..., line: _Optional[str] = ...) -> None: ...
+    class StreamOffer(_message.Message):
+        __slots__ = ("family", "key", "max_frame", "label")
+        FAMILY_FIELD_NUMBER: _ClassVar[int]
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        MAX_FRAME_FIELD_NUMBER: _ClassVar[int]
+        LABEL_FIELD_NUMBER: _ClassVar[int]
+        family: str
+        key: str
+        max_frame: int
+        label: str
+        def __init__(self, family: _Optional[str] = ..., key: _Optional[str] = ..., max_frame: _Optional[int] = ..., label: _Optional[str] = ...) -> None: ...
+    class StreamWithdraw(_message.Message):
+        __slots__ = ("family", "key")
+        FAMILY_FIELD_NUMBER: _ClassVar[int]
+        KEY_FIELD_NUMBER: _ClassVar[int]
+        family: str
+        key: str
+        def __init__(self, family: _Optional[str] = ..., key: _Optional[str] = ...) -> None: ...
     OPEN_FIELD_NUMBER: _ClassVar[int]
     CLOSE_FIELD_NUMBER: _ClassVar[int]
     REVOKED_FIELD_NUMBER: _ClassVar[int]
+    STREAM_OFFER_FIELD_NUMBER: _ClassVar[int]
+    STREAM_WITHDRAW_FIELD_NUMBER: _ClassVar[int]
     open: SessionMessage.Open
     close: SessionMessage.Close
     revoked: SessionMessage.Revoked
-    def __init__(self, open: _Optional[_Union[SessionMessage.Open, _Mapping]] = ..., close: _Optional[_Union[SessionMessage.Close, _Mapping]] = ..., revoked: _Optional[_Union[SessionMessage.Revoked, _Mapping]] = ...) -> None: ...
+    stream_offer: SessionMessage.StreamOffer
+    stream_withdraw: SessionMessage.StreamWithdraw
+    def __init__(self, open: _Optional[_Union[SessionMessage.Open, _Mapping]] = ..., close: _Optional[_Union[SessionMessage.Close, _Mapping]] = ..., revoked: _Optional[_Union[SessionMessage.Revoked, _Mapping]] = ..., stream_offer: _Optional[_Union[SessionMessage.StreamOffer, _Mapping]] = ..., stream_withdraw: _Optional[_Union[SessionMessage.StreamWithdraw, _Mapping]] = ...) -> None: ...
 
 class Control(_message.Message):
     __slots__ = ("command", "activate", "stop")

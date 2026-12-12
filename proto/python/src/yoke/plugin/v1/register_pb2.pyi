@@ -35,7 +35,7 @@ STAGE_UNIT_CONFLICT: Stage
 STAGE_SESSION_PREPARATION: Stage
 
 class RegisterRequest(_message.Message):
-    __slots__ = ("plugin", "unit", "token", "protocol", "artifact_version", "language", "sdk_line", "declared", "transports")
+    __slots__ = ("plugin", "unit", "token", "protocol", "artifact_version", "language", "sdk_line", "declared", "transports", "families")
     PLUGIN_FIELD_NUMBER: _ClassVar[int]
     UNIT_FIELD_NUMBER: _ClassVar[int]
     TOKEN_FIELD_NUMBER: _ClassVar[int]
@@ -45,6 +45,7 @@ class RegisterRequest(_message.Message):
     SDK_LINE_FIELD_NUMBER: _ClassVar[int]
     DECLARED_FIELD_NUMBER: _ClassVar[int]
     TRANSPORTS_FIELD_NUMBER: _ClassVar[int]
+    FAMILIES_FIELD_NUMBER: _ClassVar[int]
     plugin: str
     unit: str
     token: str
@@ -54,7 +55,8 @@ class RegisterRequest(_message.Message):
     sdk_line: str
     declared: Surface
     transports: _containers.RepeatedScalarFieldContainer[_families_pb2.Control.Activate.Transport]
-    def __init__(self, plugin: _Optional[str] = ..., unit: _Optional[str] = ..., token: _Optional[str] = ..., protocol: _Optional[int] = ..., artifact_version: _Optional[str] = ..., language: _Optional[str] = ..., sdk_line: _Optional[str] = ..., declared: _Optional[_Union[Surface, _Mapping]] = ..., transports: _Optional[_Iterable[_Union[_families_pb2.Control.Activate.Transport, str]]] = ...) -> None: ...
+    families: bool
+    def __init__(self, plugin: _Optional[str] = ..., unit: _Optional[str] = ..., token: _Optional[str] = ..., protocol: _Optional[int] = ..., artifact_version: _Optional[str] = ..., language: _Optional[str] = ..., sdk_line: _Optional[str] = ..., declared: _Optional[_Union[Surface, _Mapping]] = ..., transports: _Optional[_Iterable[_Union[_families_pb2.Control.Activate.Transport, str]]] = ..., families: _Optional[bool] = ...) -> None: ...
 
 class Surface(_message.Message):
     __slots__ = ("capabilities", "streams", "commands", "queries", "occurrences")

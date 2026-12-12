@@ -274,7 +274,7 @@ pub struct InstanceRecord {
     #[prost(string, repeated, tag = "11")]
     pub weaker: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UnitRecord {
     #[prost(message, optional, tag = "1")]
     pub declared: ::core::option::Option<unit_record::Declared>,
@@ -299,7 +299,7 @@ pub mod unit_record {
         #[prost(string, tag = "4")]
         pub plugin: ::prost::alloc::string::String,
     }
-    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+    #[derive(Clone, PartialEq, ::prost::Message)]
     pub struct Observed {
         #[prost(string, tag = "1")]
         pub state: ::prost::alloc::string::String,
@@ -314,7 +314,21 @@ pub mod unit_record {
         /// The streams currently activated.
         #[prost(string, repeated, tag = "5")]
         pub streams: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+        /// The members of its families currently offered.
+        #[prost(message, repeated, tag = "6")]
+        pub offered: ::prost::alloc::vec::Vec<super::OfferedStream>,
     }
+}
+/// A member of a family a unit offered: <family>.<key>, its family, and its label where it has one — a
+/// media type the Core carries and never reads.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OfferedStream {
+    #[prost(string, tag = "1")]
+    pub stream: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub family: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub label: ::prost::alloc::string::String,
 }
 /// A unit's own account of how well it is.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

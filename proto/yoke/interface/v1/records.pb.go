@@ -244,6 +244,68 @@ func (x *UnitRecord) GetAddressed() *UnitRecord_Addressed {
 	return nil
 }
 
+// A member of a family a unit offered: <family>.<key>, its family, and its label where it has one — a
+// media type the Core carries and never reads.
+type OfferedStream struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Stream        string                 `protobuf:"bytes,1,opt,name=stream,proto3" json:"stream,omitempty"`
+	Family        string                 `protobuf:"bytes,2,opt,name=family,proto3" json:"family,omitempty"`
+	Label         string                 `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *OfferedStream) Reset() {
+	*x = OfferedStream{}
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OfferedStream) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OfferedStream) ProtoMessage() {}
+
+func (x *OfferedStream) ProtoReflect() protoreflect.Message {
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OfferedStream.ProtoReflect.Descriptor instead.
+func (*OfferedStream) Descriptor() ([]byte, []int) {
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *OfferedStream) GetStream() string {
+	if x != nil {
+		return x.Stream
+	}
+	return ""
+}
+
+func (x *OfferedStream) GetFamily() string {
+	if x != nil {
+		return x.Family
+	}
+	return ""
+}
+
+func (x *OfferedStream) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
 // A unit's own account of how well it is.
 type Condition struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -256,7 +318,7 @@ type Condition struct {
 
 func (x *Condition) Reset() {
 	*x = Condition{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[3]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -268,7 +330,7 @@ func (x *Condition) String() string {
 func (*Condition) ProtoMessage() {}
 
 func (x *Condition) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[3]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -281,7 +343,7 @@ func (x *Condition) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Condition.ProtoReflect.Descriptor instead.
 func (*Condition) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{3}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Condition) GetGrade() uint32 {
@@ -316,7 +378,7 @@ type ChannelRecord struct {
 
 func (x *ChannelRecord) Reset() {
 	*x = ChannelRecord{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[4]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -328,7 +390,7 @@ func (x *ChannelRecord) String() string {
 func (*ChannelRecord) ProtoMessage() {}
 
 func (x *ChannelRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[4]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -341,7 +403,7 @@ func (x *ChannelRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelRecord.ProtoReflect.Descriptor instead.
 func (*ChannelRecord) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{4}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ChannelRecord) GetDeclared() *ChannelRecord_Declared {
@@ -370,7 +432,7 @@ type Snapshot struct {
 
 func (x *Snapshot) Reset() {
 	*x = Snapshot{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[5]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -382,7 +444,7 @@ func (x *Snapshot) String() string {
 func (*Snapshot) ProtoMessage() {}
 
 func (x *Snapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[5]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -395,7 +457,7 @@ func (x *Snapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Snapshot.ProtoReflect.Descriptor instead.
 func (*Snapshot) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{5}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Snapshot) GetAt() uint64 {
@@ -422,7 +484,7 @@ type Records struct {
 
 func (x *Records) Reset() {
 	*x = Records{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[6]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +496,7 @@ func (x *Records) String() string {
 func (*Records) ProtoMessage() {}
 
 func (x *Records) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[6]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +509,7 @@ func (x *Records) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Records.ProtoReflect.Descriptor instead.
 func (*Records) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{6}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Records) GetRecords() []*Record {
@@ -468,7 +530,7 @@ type UnitRecord_Declared struct {
 
 func (x *UnitRecord_Declared) Reset() {
 	*x = UnitRecord_Declared{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[7]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -480,7 +542,7 @@ func (x *UnitRecord_Declared) String() string {
 func (*UnitRecord_Declared) ProtoMessage() {}
 
 func (x *UnitRecord_Declared) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[7]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -519,14 +581,16 @@ type UnitRecord_Observed struct {
 	// None where the unit has never reported.
 	Condition *Condition `protobuf:"bytes,4,opt,name=condition,proto3" json:"condition,omitempty"`
 	// The streams currently activated.
-	Streams       []string `protobuf:"bytes,5,rep,name=streams,proto3" json:"streams,omitempty"`
+	Streams []string `protobuf:"bytes,5,rep,name=streams,proto3" json:"streams,omitempty"`
+	// The members of its families currently offered.
+	Offered       []*OfferedStream `protobuf:"bytes,6,rep,name=offered,proto3" json:"offered,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UnitRecord_Observed) Reset() {
 	*x = UnitRecord_Observed{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[8]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +602,7 @@ func (x *UnitRecord_Observed) String() string {
 func (*UnitRecord_Observed) ProtoMessage() {}
 
 func (x *UnitRecord_Observed) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[8]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -589,6 +653,13 @@ func (x *UnitRecord_Observed) GetStreams() []string {
 	return nil
 }
 
+func (x *UnitRecord_Observed) GetOffered() []*OfferedStream {
+	if x != nil {
+		return x.Offered
+	}
+	return nil
+}
+
 // What a channel may address on a Plugin unit: the objects its plugin was granted. Empty on any other.
 type UnitRecord_Addressed struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -601,7 +672,7 @@ type UnitRecord_Addressed struct {
 
 func (x *UnitRecord_Addressed) Reset() {
 	*x = UnitRecord_Addressed{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[9]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -613,7 +684,7 @@ func (x *UnitRecord_Addressed) String() string {
 func (*UnitRecord_Addressed) ProtoMessage() {}
 
 func (x *UnitRecord_Addressed) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[9]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -665,7 +736,7 @@ type ChannelRecord_Declared struct {
 
 func (x *ChannelRecord_Declared) Reset() {
 	*x = ChannelRecord_Declared{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[10]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -677,7 +748,7 @@ func (x *ChannelRecord_Declared) String() string {
 func (*ChannelRecord_Declared) ProtoMessage() {}
 
 func (x *ChannelRecord_Declared) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[10]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -690,7 +761,7 @@ func (x *ChannelRecord_Declared) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelRecord_Declared.ProtoReflect.Descriptor instead.
 func (*ChannelRecord_Declared) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{4, 0}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{5, 0}
 }
 
 func (x *ChannelRecord_Declared) GetName() string {
@@ -739,7 +810,7 @@ type ChannelRecord_Observed struct {
 
 func (x *ChannelRecord_Observed) Reset() {
 	*x = ChannelRecord_Observed{}
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[11]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -751,7 +822,7 @@ func (x *ChannelRecord_Observed) String() string {
 func (*ChannelRecord_Observed) ProtoMessage() {}
 
 func (x *ChannelRecord_Observed) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_interface_v1_records_proto_msgTypes[11]
+	mi := &file_yoke_interface_v1_records_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -764,7 +835,7 @@ func (x *ChannelRecord_Observed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelRecord_Observed.ProtoReflect.Descriptor instead.
 func (*ChannelRecord_Observed) Descriptor() ([]byte, []int) {
-	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{4, 1}
+	return file_yoke_interface_v1_records_proto_rawDescGZIP(), []int{5, 1}
 }
 
 func (x *ChannelRecord_Observed) GetAttached() bool {
@@ -822,7 +893,7 @@ const file_yoke_interface_v1_records_proto_rawDesc = "" +
 	"\x0eInstanceRecord\x12\x14\n" +
 	"\x05ready\x18\x01 \x01(\bR\x05ready\x12\x1a\n" +
 	"\bstopping\x18\x02 \x01(\bR\bstopping\x120\n" +
-	"\x05since\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\"\xc1\x04\n" +
+	"\x05since\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\"\xfd\x04\n" +
 	"\n" +
 	"UnitRecord\x12B\n" +
 	"\bdeclared\x18\x01 \x01(\v2&.yoke.interface.v1.UnitRecord.DeclaredR\bdeclared\x12B\n" +
@@ -830,17 +901,22 @@ const file_yoke_interface_v1_records_proto_rawDesc = "" +
 	"\taddressed\x18\x03 \x01(\v2'.yoke.interface.v1.UnitRecord.AddressedR\taddressed\x1a:\n" +
 	"\bDeclared\x12\x1a\n" +
 	"\bidentity\x18\x01 \x01(\tR\bidentity\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x1a\xca\x01\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x1a\x86\x02\n" +
 	"\bObserved\x12\x14\n" +
 	"\x05state\x18\x01 \x01(\tR\x05state\x12 \n" +
 	"\vincarnation\x18\x02 \x01(\x04R\vincarnation\x120\n" +
 	"\x05since\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x12:\n" +
 	"\tcondition\x18\x04 \x01(\v2\x1c.yoke.interface.v1.ConditionR\tcondition\x12\x18\n" +
-	"\astreams\x18\x05 \x03(\tR\astreams\x1a[\n" +
+	"\astreams\x18\x05 \x03(\tR\astreams\x12:\n" +
+	"\aoffered\x18\x06 \x03(\v2 .yoke.interface.v1.OfferedStreamR\aoffered\x1a[\n" +
 	"\tAddressed\x12\x18\n" +
 	"\astreams\x18\x01 \x03(\tR\astreams\x12\x1a\n" +
 	"\bcommands\x18\x02 \x03(\tR\bcommands\x12\x18\n" +
-	"\aqueries\x18\x03 \x03(\tR\aqueries\"g\n" +
+	"\aqueries\x18\x03 \x03(\tR\aqueries\"U\n" +
+	"\rOfferedStream\x12\x16\n" +
+	"\x06stream\x18\x01 \x01(\tR\x06stream\x12\x16\n" +
+	"\x06family\x18\x02 \x01(\tR\x06family\x12\x14\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label\"g\n" +
 	"\tCondition\x12\x14\n" +
 	"\x05grade\x18\x01 \x01(\rR\x05grade\x12\x12\n" +
 	"\x04line\x18\x02 \x01(\tR\x04line\x120\n" +
@@ -880,42 +956,44 @@ func file_yoke_interface_v1_records_proto_rawDescGZIP() []byte {
 	return file_yoke_interface_v1_records_proto_rawDescData
 }
 
-var file_yoke_interface_v1_records_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_yoke_interface_v1_records_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_yoke_interface_v1_records_proto_goTypes = []any{
 	(*Record)(nil),                 // 0: yoke.interface.v1.Record
 	(*InstanceRecord)(nil),         // 1: yoke.interface.v1.InstanceRecord
 	(*UnitRecord)(nil),             // 2: yoke.interface.v1.UnitRecord
-	(*Condition)(nil),              // 3: yoke.interface.v1.Condition
-	(*ChannelRecord)(nil),          // 4: yoke.interface.v1.ChannelRecord
-	(*Snapshot)(nil),               // 5: yoke.interface.v1.Snapshot
-	(*Records)(nil),                // 6: yoke.interface.v1.Records
-	(*UnitRecord_Declared)(nil),    // 7: yoke.interface.v1.UnitRecord.Declared
-	(*UnitRecord_Observed)(nil),    // 8: yoke.interface.v1.UnitRecord.Observed
-	(*UnitRecord_Addressed)(nil),   // 9: yoke.interface.v1.UnitRecord.Addressed
-	(*ChannelRecord_Declared)(nil), // 10: yoke.interface.v1.ChannelRecord.Declared
-	(*ChannelRecord_Observed)(nil), // 11: yoke.interface.v1.ChannelRecord.Observed
-	(*timestamppb.Timestamp)(nil),  // 12: google.protobuf.Timestamp
+	(*OfferedStream)(nil),          // 3: yoke.interface.v1.OfferedStream
+	(*Condition)(nil),              // 4: yoke.interface.v1.Condition
+	(*ChannelRecord)(nil),          // 5: yoke.interface.v1.ChannelRecord
+	(*Snapshot)(nil),               // 6: yoke.interface.v1.Snapshot
+	(*Records)(nil),                // 7: yoke.interface.v1.Records
+	(*UnitRecord_Declared)(nil),    // 8: yoke.interface.v1.UnitRecord.Declared
+	(*UnitRecord_Observed)(nil),    // 9: yoke.interface.v1.UnitRecord.Observed
+	(*UnitRecord_Addressed)(nil),   // 10: yoke.interface.v1.UnitRecord.Addressed
+	(*ChannelRecord_Declared)(nil), // 11: yoke.interface.v1.ChannelRecord.Declared
+	(*ChannelRecord_Observed)(nil), // 12: yoke.interface.v1.ChannelRecord.Observed
+	(*timestamppb.Timestamp)(nil),  // 13: google.protobuf.Timestamp
 }
 var file_yoke_interface_v1_records_proto_depIdxs = []int32{
 	1,  // 0: yoke.interface.v1.Record.instance:type_name -> yoke.interface.v1.InstanceRecord
 	2,  // 1: yoke.interface.v1.Record.unit:type_name -> yoke.interface.v1.UnitRecord
-	4,  // 2: yoke.interface.v1.Record.channel:type_name -> yoke.interface.v1.ChannelRecord
-	12, // 3: yoke.interface.v1.InstanceRecord.since:type_name -> google.protobuf.Timestamp
-	7,  // 4: yoke.interface.v1.UnitRecord.declared:type_name -> yoke.interface.v1.UnitRecord.Declared
-	8,  // 5: yoke.interface.v1.UnitRecord.observed:type_name -> yoke.interface.v1.UnitRecord.Observed
-	9,  // 6: yoke.interface.v1.UnitRecord.addressed:type_name -> yoke.interface.v1.UnitRecord.Addressed
-	12, // 7: yoke.interface.v1.Condition.since:type_name -> google.protobuf.Timestamp
-	10, // 8: yoke.interface.v1.ChannelRecord.declared:type_name -> yoke.interface.v1.ChannelRecord.Declared
-	11, // 9: yoke.interface.v1.ChannelRecord.observed:type_name -> yoke.interface.v1.ChannelRecord.Observed
+	5,  // 2: yoke.interface.v1.Record.channel:type_name -> yoke.interface.v1.ChannelRecord
+	13, // 3: yoke.interface.v1.InstanceRecord.since:type_name -> google.protobuf.Timestamp
+	8,  // 4: yoke.interface.v1.UnitRecord.declared:type_name -> yoke.interface.v1.UnitRecord.Declared
+	9,  // 5: yoke.interface.v1.UnitRecord.observed:type_name -> yoke.interface.v1.UnitRecord.Observed
+	10, // 6: yoke.interface.v1.UnitRecord.addressed:type_name -> yoke.interface.v1.UnitRecord.Addressed
+	13, // 7: yoke.interface.v1.Condition.since:type_name -> google.protobuf.Timestamp
+	11, // 8: yoke.interface.v1.ChannelRecord.declared:type_name -> yoke.interface.v1.ChannelRecord.Declared
+	12, // 9: yoke.interface.v1.ChannelRecord.observed:type_name -> yoke.interface.v1.ChannelRecord.Observed
 	0,  // 10: yoke.interface.v1.Snapshot.records:type_name -> yoke.interface.v1.Record
 	0,  // 11: yoke.interface.v1.Records.records:type_name -> yoke.interface.v1.Record
-	12, // 12: yoke.interface.v1.UnitRecord.Observed.since:type_name -> google.protobuf.Timestamp
-	3,  // 13: yoke.interface.v1.UnitRecord.Observed.condition:type_name -> yoke.interface.v1.Condition
-	14, // [14:14] is the sub-list for method output_type
-	14, // [14:14] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	13, // 12: yoke.interface.v1.UnitRecord.Observed.since:type_name -> google.protobuf.Timestamp
+	4,  // 13: yoke.interface.v1.UnitRecord.Observed.condition:type_name -> yoke.interface.v1.Condition
+	3,  // 14: yoke.interface.v1.UnitRecord.Observed.offered:type_name -> yoke.interface.v1.OfferedStream
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_yoke_interface_v1_records_proto_init() }
@@ -934,7 +1012,7 @@ func file_yoke_interface_v1_records_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yoke_interface_v1_records_proto_rawDesc), len(file_yoke_interface_v1_records_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

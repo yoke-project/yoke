@@ -26,7 +26,7 @@ from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__
 from yoke.administrative.v1 import events_pb2 as yoke_dot_administrative_dot_v1_dot_events__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n$yoke/administrative/v1/records.proto\x12\x16yoke.administrative.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#yoke/administrative/v1/events.proto\"\xf1\x02\n\x06Record\x12:\n\x08instance\x18\x01 \x01(\x0b\x32&.yoke.administrative.v1.InstanceRecordH\x00\x12\x32\n\x04unit\x18\x02 \x01(\x0b\x32\".yoke.administrative.v1.UnitRecordH\x00\x12\x36\n\x06plugin\x18\x03 \x01(\x0b\x32$.yoke.administrative.v1.PluginRecordH\x00\x12\x38\n\x07\x63hannel\x18\x04 \x01(\x0b\x32%.yoke.administrative.v1.ChannelRecordH\x00\x12:\n\x08\x64ocument\x18\x05 \x01(\x0b\x32&.yoke.administrative.v1.DocumentRecordH\x00\x12>\n\nconnection\x18\x06 \x01(\x0b\x32(.yoke.administrative.v1.ConnectionRecordH\x00\x42\t\n\x07subject\"\xdc\x02\n\x0eInstanceRecord\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04\x66orm\x18\x02 \x01(\t\x12\r\n\x05ready\x18\x03 \x01(\x08\x12\x10\n\x08stopping\x18\x04 \x01(\x08\x12)\n\x05since\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x0f\n\x07version\x18\x06 \x01(\t\x12\r\n\x05stamp\x18\x07 \x01(\t\x12J\n\nparameters\x18\x08 \x03(\x0b\x32\x36.yoke.administrative.v1.InstanceRecord.ParametersEntry\x12\x13\n\x0b\x64\x65scription\x18\t \x01(\t\x12\x1a\n\x12\x64\x65scription_digest\x18\n \x01(\t\x12\x0e\n\x06weaker\x18\x0b \x03(\t\x1a\x31\n\x0fParametersEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"\xb0\x03\n\nUnitRecord\x12=\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32+.yoke.administrative.v1.UnitRecord.Declared\x12=\n\x08observed\x18\x02 \x01(\x0b\x32+.yoke.administrative.v1.UnitRecord.Observed\x12\x34\n\x06plugin\x18\x03 \x01(\x0b\x32$.yoke.administrative.v1.PluginRecord\x1aK\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04kind\x18\x02 \x01(\t\x12\x0f\n\x07\x62\x61\x63kend\x18\x03 \x01(\t\x12\x0e\n\x06plugin\x18\x04 \x01(\t\x1a\xa0\x01\n\x08Observed\x12\r\n\x05state\x18\x01 \x01(\t\x12\x13\n\x0bincarnation\x18\x02 \x01(\x04\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x34\n\tcondition\x18\x04 \x01(\x0b\x32!.yoke.administrative.v1.Condition\x12\x0f\n\x07streams\x18\x05 \x03(\t\"S\n\tCondition\x12\r\n\x05grade\x18\x01 \x01(\r\x12\x0c\n\x04line\x18\x02 \x01(\t\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xe5\x03\n\x0cPluginRecord\x12?\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32-.yoke.administrative.v1.PluginRecord.Declared\x12\x43\n\nauthorized\x18\x02 \x01(\x0b\x32/.yoke.administrative.v1.PluginRecord.Authorized\x12?\n\x08observed\x18\x03 \x01(\x0b\x32-.yoke.administrative.v1.PluginRecord.Observed\x1a|\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x10\n\x08protocol\x18\x02 \x01(\r\x12\x17\n\x0fmanifest_digest\x18\x03 \x01(\t\x12\x0f\n\x07version\x18\x04 \x01(\t\x12\x10\n\x08language\x18\x05 \x01(\t\x12\x10\n\x08sdk_line\x18\x06 \x01(\t\x1aG\n\nAuthorized\x12\x0f\n\x07\x65nabled\x18\x01 \x01(\x08\x12\x0f\n\x07granted\x18\x02 \x03(\t\x12\x17\n\x0f\x63redential_mode\x18\x03 \x01(\t\x1aG\n\x08Observed\x12\x18\n\x10manifest_present\x18\x01 \x01(\x08\x12\x10\n\x08\x63omposed\x18\x02 \x01(\x08\x12\x0f\n\x07running\x18\x03 \x03(\t\"\xba\x02\n\rChannelRecord\x12@\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32..yoke.administrative.v1.ChannelRecord.Declared\x12@\n\x08observed\x18\x02 \x01(\x0b\x32..yoke.administrative.v1.ChannelRecord.Observed\x1a\x43\n\x08\x44\x65\x63lared\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12\x15\n\raddress_class\x18\x03 \x01(\t\x1a`\n\x08Observed\x12\x10\n\x08\x61ttached\x18\x01 \x01(\x08\x12\x0e\n\x06\x63lient\x18\x02 \x01(\t\x12\x11\n\tsuspended\x18\x03 \x01(\x08\x12\x0e\n\x06reason\x18\x04 \x01(\t\x12\x0f\n\x07retains\x18\x05 \x01(\t\"@\n\x0e\x44ocumentRecord\x12\x0c\n\x04path\x18\x01 \x01(\t\x12\x10\n\x08resolved\x18\x02 \x01(\t\x12\x0e\n\x06\x64igest\x18\x03 \x01(\t\"\xc9\x01\n\x10\x43onnectionRecord\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12,\n\x05\x61\x63tor\x18\x03 \x01(\x0b\x32\x1d.yoke.administrative.v1.Actor\x12*\n\x06opened\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x35\n\rsubscriptions\x18\x05 \x03(\x0b\x32\x1e.yoke.administrative.v1.Filter\"G\n\x08Snapshot\x12\n\n\x02\x61t\x18\x01 \x01(\x04\x12/\n\x07records\x18\x02 \x03(\x0b\x32\x1e.yoke.administrative.v1.Record\":\n\x07Records\x12/\n\x07records\x18\x01 \x03(\x0b\x32\x1e.yoke.administrative.v1.RecordBLZJgithub.com/yoke-project/yoke/proto/yoke/administrative/v1;administrativev1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n$yoke/administrative/v1/records.proto\x12\x16yoke.administrative.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#yoke/administrative/v1/events.proto\"\xf1\x02\n\x06Record\x12:\n\x08instance\x18\x01 \x01(\x0b\x32&.yoke.administrative.v1.InstanceRecordH\x00\x12\x32\n\x04unit\x18\x02 \x01(\x0b\x32\".yoke.administrative.v1.UnitRecordH\x00\x12\x36\n\x06plugin\x18\x03 \x01(\x0b\x32$.yoke.administrative.v1.PluginRecordH\x00\x12\x38\n\x07\x63hannel\x18\x04 \x01(\x0b\x32%.yoke.administrative.v1.ChannelRecordH\x00\x12:\n\x08\x64ocument\x18\x05 \x01(\x0b\x32&.yoke.administrative.v1.DocumentRecordH\x00\x12>\n\nconnection\x18\x06 \x01(\x0b\x32(.yoke.administrative.v1.ConnectionRecordH\x00\x42\t\n\x07subject\"\xdc\x02\n\x0eInstanceRecord\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04\x66orm\x18\x02 \x01(\t\x12\r\n\x05ready\x18\x03 \x01(\x08\x12\x10\n\x08stopping\x18\x04 \x01(\x08\x12)\n\x05since\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x0f\n\x07version\x18\x06 \x01(\t\x12\r\n\x05stamp\x18\x07 \x01(\t\x12J\n\nparameters\x18\x08 \x03(\x0b\x32\x36.yoke.administrative.v1.InstanceRecord.ParametersEntry\x12\x13\n\x0b\x64\x65scription\x18\t \x01(\t\x12\x1a\n\x12\x64\x65scription_digest\x18\n \x01(\t\x12\x0e\n\x06weaker\x18\x0b \x03(\t\x1a\x31\n\x0fParametersEntry\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t:\x02\x38\x01\"\xe8\x03\n\nUnitRecord\x12=\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32+.yoke.administrative.v1.UnitRecord.Declared\x12=\n\x08observed\x18\x02 \x01(\x0b\x32+.yoke.administrative.v1.UnitRecord.Observed\x12\x34\n\x06plugin\x18\x03 \x01(\x0b\x32$.yoke.administrative.v1.PluginRecord\x1aK\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04kind\x18\x02 \x01(\t\x12\x0f\n\x07\x62\x61\x63kend\x18\x03 \x01(\t\x12\x0e\n\x06plugin\x18\x04 \x01(\t\x1a\xd8\x01\n\x08Observed\x12\r\n\x05state\x18\x01 \x01(\t\x12\x13\n\x0bincarnation\x18\x02 \x01(\x04\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x34\n\tcondition\x18\x04 \x01(\x0b\x32!.yoke.administrative.v1.Condition\x12\x0f\n\x07streams\x18\x05 \x03(\t\x12\x36\n\x07offered\x18\x06 \x03(\x0b\x32%.yoke.administrative.v1.OfferedStream\">\n\rOfferedStream\x12\x0e\n\x06stream\x18\x01 \x01(\t\x12\x0e\n\x06\x66\x61mily\x18\x02 \x01(\t\x12\r\n\x05label\x18\x03 \x01(\t\"S\n\tCondition\x12\r\n\x05grade\x18\x01 \x01(\r\x12\x0c\n\x04line\x18\x02 \x01(\t\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xe5\x03\n\x0cPluginRecord\x12?\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32-.yoke.administrative.v1.PluginRecord.Declared\x12\x43\n\nauthorized\x18\x02 \x01(\x0b\x32/.yoke.administrative.v1.PluginRecord.Authorized\x12?\n\x08observed\x18\x03 \x01(\x0b\x32-.yoke.administrative.v1.PluginRecord.Observed\x1a|\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x10\n\x08protocol\x18\x02 \x01(\r\x12\x17\n\x0fmanifest_digest\x18\x03 \x01(\t\x12\x0f\n\x07version\x18\x04 \x01(\t\x12\x10\n\x08language\x18\x05 \x01(\t\x12\x10\n\x08sdk_line\x18\x06 \x01(\t\x1aG\n\nAuthorized\x12\x0f\n\x07\x65nabled\x18\x01 \x01(\x08\x12\x0f\n\x07granted\x18\x02 \x03(\t\x12\x17\n\x0f\x63redential_mode\x18\x03 \x01(\t\x1aG\n\x08Observed\x12\x18\n\x10manifest_present\x18\x01 \x01(\x08\x12\x10\n\x08\x63omposed\x18\x02 \x01(\x08\x12\x0f\n\x07running\x18\x03 \x03(\t\"\xba\x02\n\rChannelRecord\x12@\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32..yoke.administrative.v1.ChannelRecord.Declared\x12@\n\x08observed\x18\x02 \x01(\x0b\x32..yoke.administrative.v1.ChannelRecord.Observed\x1a\x43\n\x08\x44\x65\x63lared\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12\x15\n\raddress_class\x18\x03 \x01(\t\x1a`\n\x08Observed\x12\x10\n\x08\x61ttached\x18\x01 \x01(\x08\x12\x0e\n\x06\x63lient\x18\x02 \x01(\t\x12\x11\n\tsuspended\x18\x03 \x01(\x08\x12\x0e\n\x06reason\x18\x04 \x01(\t\x12\x0f\n\x07retains\x18\x05 \x01(\t\"@\n\x0e\x44ocumentRecord\x12\x0c\n\x04path\x18\x01 \x01(\t\x12\x10\n\x08resolved\x18\x02 \x01(\t\x12\x0e\n\x06\x64igest\x18\x03 \x01(\t\"\xc9\x01\n\x10\x43onnectionRecord\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12,\n\x05\x61\x63tor\x18\x03 \x01(\x0b\x32\x1d.yoke.administrative.v1.Actor\x12*\n\x06opened\x18\x04 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12\x35\n\rsubscriptions\x18\x05 \x03(\x0b\x32\x1e.yoke.administrative.v1.Filter\"G\n\x08Snapshot\x12\n\n\x02\x61t\x18\x01 \x01(\x04\x12/\n\x07records\x18\x02 \x03(\x0b\x32\x1e.yoke.administrative.v1.Record\":\n\x07Records\x12/\n\x07records\x18\x01 \x03(\x0b\x32\x1e.yoke.administrative.v1.RecordBLZJgithub.com/yoke-project/yoke/proto/yoke/administrative/v1;administrativev1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -43,33 +43,35 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_INSTANCERECORD_PARAMETERSENTRY']._serialized_start=806
   _globals['_INSTANCERECORD_PARAMETERSENTRY']._serialized_end=855
   _globals['_UNITRECORD']._serialized_start=858
-  _globals['_UNITRECORD']._serialized_end=1290
+  _globals['_UNITRECORD']._serialized_end=1346
   _globals['_UNITRECORD_DECLARED']._serialized_start=1052
   _globals['_UNITRECORD_DECLARED']._serialized_end=1127
   _globals['_UNITRECORD_OBSERVED']._serialized_start=1130
-  _globals['_UNITRECORD_OBSERVED']._serialized_end=1290
-  _globals['_CONDITION']._serialized_start=1292
-  _globals['_CONDITION']._serialized_end=1375
-  _globals['_PLUGINRECORD']._serialized_start=1378
-  _globals['_PLUGINRECORD']._serialized_end=1863
-  _globals['_PLUGINRECORD_DECLARED']._serialized_start=1593
-  _globals['_PLUGINRECORD_DECLARED']._serialized_end=1717
-  _globals['_PLUGINRECORD_AUTHORIZED']._serialized_start=1719
-  _globals['_PLUGINRECORD_AUTHORIZED']._serialized_end=1790
-  _globals['_PLUGINRECORD_OBSERVED']._serialized_start=1792
-  _globals['_PLUGINRECORD_OBSERVED']._serialized_end=1863
-  _globals['_CHANNELRECORD']._serialized_start=1866
-  _globals['_CHANNELRECORD']._serialized_end=2180
-  _globals['_CHANNELRECORD_DECLARED']._serialized_start=2015
-  _globals['_CHANNELRECORD_DECLARED']._serialized_end=2082
-  _globals['_CHANNELRECORD_OBSERVED']._serialized_start=2084
-  _globals['_CHANNELRECORD_OBSERVED']._serialized_end=2180
-  _globals['_DOCUMENTRECORD']._serialized_start=2182
-  _globals['_DOCUMENTRECORD']._serialized_end=2246
-  _globals['_CONNECTIONRECORD']._serialized_start=2249
-  _globals['_CONNECTIONRECORD']._serialized_end=2450
-  _globals['_SNAPSHOT']._serialized_start=2452
-  _globals['_SNAPSHOT']._serialized_end=2523
-  _globals['_RECORDS']._serialized_start=2525
-  _globals['_RECORDS']._serialized_end=2583
+  _globals['_UNITRECORD_OBSERVED']._serialized_end=1346
+  _globals['_OFFEREDSTREAM']._serialized_start=1348
+  _globals['_OFFEREDSTREAM']._serialized_end=1410
+  _globals['_CONDITION']._serialized_start=1412
+  _globals['_CONDITION']._serialized_end=1495
+  _globals['_PLUGINRECORD']._serialized_start=1498
+  _globals['_PLUGINRECORD']._serialized_end=1983
+  _globals['_PLUGINRECORD_DECLARED']._serialized_start=1713
+  _globals['_PLUGINRECORD_DECLARED']._serialized_end=1837
+  _globals['_PLUGINRECORD_AUTHORIZED']._serialized_start=1839
+  _globals['_PLUGINRECORD_AUTHORIZED']._serialized_end=1910
+  _globals['_PLUGINRECORD_OBSERVED']._serialized_start=1912
+  _globals['_PLUGINRECORD_OBSERVED']._serialized_end=1983
+  _globals['_CHANNELRECORD']._serialized_start=1986
+  _globals['_CHANNELRECORD']._serialized_end=2300
+  _globals['_CHANNELRECORD_DECLARED']._serialized_start=2135
+  _globals['_CHANNELRECORD_DECLARED']._serialized_end=2202
+  _globals['_CHANNELRECORD_OBSERVED']._serialized_start=2204
+  _globals['_CHANNELRECORD_OBSERVED']._serialized_end=2300
+  _globals['_DOCUMENTRECORD']._serialized_start=2302
+  _globals['_DOCUMENTRECORD']._serialized_end=2366
+  _globals['_CONNECTIONRECORD']._serialized_start=2369
+  _globals['_CONNECTIONRECORD']._serialized_end=2570
+  _globals['_SNAPSHOT']._serialized_start=2572
+  _globals['_SNAPSHOT']._serialized_end=2643
+  _globals['_RECORDS']._serialized_start=2645
+  _globals['_RECORDS']._serialized_end=2703
 # @@protoc_insertion_point(module_scope)
