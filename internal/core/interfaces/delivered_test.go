@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 
 	"github.com/yoke-project/yoke/internal/core/interfaces"
 	"github.com/yoke-project/yoke/internal/core/ring"
+	"github.com/yoke-project/yoke/internal/core/session"
 	"github.com/yoke-project/yoke/internal/core/streams"
 	"github.com/yoke-project/yoke/internal/core/unit"
 	"github.com/yoke-project/yoke/internal/gate"
@@ -54,14 +56,18 @@ func deliveringAll(t *testing.T, queue int, offers streams.Offers, channels ...g
 	d := &delivering{queue: queue, offers: offers, w: newWorld(), root: root(t)}
 	d.transports = streams.New(streams.Config{Root: d.root, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Publish: d.w.publish})
 	t.Cleanup(func() { d.transports.CloseAll("acquire", streams.UnitExited) })
-	manifest := &gate.Manifest{ID: "com.example.station", Streams: []gate.Stream{{ID: "station.spectra"}, {ID: "station.preview"}, {ID: "station.raw", ToleratesLoss: true}}}
+	manifest := &gate.Manifest{ID: "com.example.station", Streams: []gate.Stream{{ID: "station.spectra"}, {ID: "station.preview"}, {ID: "station.raw", ToleratesLoss: true},
+		{ID: "camera.video", Family: true, Instances: 8}}}
+	// The unit has offered one member of its family, which its Session lists among what may be addressed.
+	sessions := &fakeSessions{offers: d.offers, members: map[string]session.Offered{
+		"acquire/camera.video.usb-1": {Stream: "camera.video.usb-1", Family: "camera.video", Key: "usb-1", MaxFrame: 1 << 20}}}
 	b, err := interfaces.BindServing(d.root, "", mode, channels, func(ch gate.Channel) interfacev1.InterfaceServer {
 		return interfaces.NewSurface(interfaces.Config{
-			Channel: ch, Root: d.root, Queue: d.queue, Bus: d.w.bus, Publish: d.w.publish, Units: bench{}, Sessions: &fakeSessions{offers: d.offers}, Transports: d.transports,
+			Channel: ch, Root: d.root, Queue: d.queue, Bus: d.w.bus, Publish: d.w.publish, Units: bench{}, Sessions: sessions, Transports: d.transports,
 			Declared: func(id string) (*gate.Manifest, bool) { return manifest, benchUnits[id].kind == unit.Plugin },
 			Granted: func(id string) ([]string, []string, []string) {
 				if id == "acquire" {
-					return []string{"station.spectra", "station.raw"}, nil, nil
+					return []string{"camera.video", "camera.video.usb-1", "station.raw", "station.spectra"}, nil, nil
 				}
 				return nil, nil, nil
 			},
@@ -621,5 +627,21 @@ func TestTheRingIsWokenAfterEveryStopAndEndItsLifelineCarries(t *testing.T) {
 	conn.SetReadDeadline(time.Now().Add(50 * time.Millisecond))
 	if n, err := conn.Read(make([]byte, 4)); err == nil {
 		t.Errorf("once woken at the release, the lifeline carried %d more bytes", n)
+	}
+}
+
+// std: yoke:streams-delivered.13
+func TestAMemberOfAFamilyIsSubscribedByItsNameAndTheFamilyIsNot(t *testing.T) {
+	d := deliveringOn(t, gate.Channel{Name: "panel", Transport: "local", Clients: "single"})
+	a, _ := attachTo(t, d.bound.Address("panel"))
+	a.next(t)
+	got := a.answerTo(t, "member", subscribeTo("camera.video.usb-1")).GetAnswer().GetStreamSubscribe()
+	if !strings.HasSuffix(filepath.Dir(got.GetSocket()), "/plugins/acquire/subscribers/camera.video.usb-1") {
+		t.Errorf("the member was answered %v", got)
+	}
+	for _, name := range []string{"camera.video", "camera.video.usb-2"} {
+		if ref := a.answerTo(t, name, subscribeTo(name)).GetRefusal(); ref.GetCode() != "scope.undeclared" || ref.GetItem() != name {
+			t.Errorf("subscribing to %s was refused %v", name, ref)
+		}
 	}
 }
