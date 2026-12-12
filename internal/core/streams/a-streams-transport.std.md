@@ -213,3 +213,16 @@
 | **Precondition** | a member of a family flowing with a delivery, and a second member offered and never started with one |
 | **Action** | both are withdrawn |
 | **Expected** | the first's transport is gone and its stop published once, reason `withdrawn`, at severity 10; both deliveries are released, where a stopped stream would have kept them; nothing of the unit is open |
+
+## yoke:a-streams-transport.17 — a stream that stops unwatched stops when it flows with no delivery
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/70.63 · arch/70-interface-surface/07 §A stream that stops when nobody watches · arch/95-reference/01 |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | the figure shortened for the test; a delivery of `camera.video.usb-2` kept before it flows |
+| **Action** | open `camera.video.usb-1` and `camera.video.usb-2`, both declaring `stops_unwatched`, and `station.spectra`, which does not; wait past the figure; end the delivery, grant another before the figure, wait past it; end it and wait past it again; on a service that tells the Core, open such a stream and wait past the figure |
+| **Expected** | only `camera.video.usb-1` stops, reason `unwatched`, at severity 10; the delivery granted again clears the clock and nothing more stops; once it ends for good the member stops, reason `unwatched`; the service that tells the Core tells it the stream and closes nothing itself, so the stop goes on the Session |

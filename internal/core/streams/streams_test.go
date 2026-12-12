@@ -346,3 +346,75 @@ func TestAWithdrawnMemberStopsAndItsDeliveriesEnd(t *testing.T) {
 		t.Errorf("the unit still has %v open", active)
 	}
 }
+
+// std: yoke:a-streams-transport.17
+func TestAStreamThatStopsUnwatchedStopsWhenItFlowsWithNoDelivery(t *testing.T) {
+	root, _ := os.MkdirTemp("", "yt")
+	t.Cleanup(func() { os.RemoveAll(root) })
+	var mu sync.Mutex
+	var published []event.Event
+	var told []string
+	svc := streams.New(streams.Config{Root: root, Instance: "bench", UnwatchedAfter: 150 * time.Millisecond,
+		Publish: func(e event.Event) { mu.Lock(); defer mu.Unlock(); published = append(published, e) }})
+	t.Cleanup(func() { svc.CloseAll("acquire", streams.UnitExited) })
+	open := func(stream string, unwatched bool) {
+		if _, _, err := svc.Open("acquire", 2, stream, streams.Tolerances{Loss: true, StopsUnwatched: unwatched}, streams.Offers{}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	stops := func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		var out []string
+		for _, e := range published {
+			if e.Type == "unit.stream.stopped" {
+				out = append(out, string(e.Detail))
+			}
+		}
+		return out
+	}
+	// A stream with no delivery stops; one not declared so, and one with a delivery, flow on.
+	stop := svc.Feed("acquire", "camera.video.usb-2", func(streams.Frame) {}, nil)
+	open("camera.video.usb-1", true)
+	open("camera.video.usb-2", true)
+	open("station.spectra", false)
+	time.Sleep(400 * time.Millisecond)
+	if got := stops(); !slices.Equal(got, []string{`{"reason":"unwatched","stream":"camera.video.usb-1"}`}) {
+		t.Fatalf("stopped %v", got)
+	}
+	mu.Lock()
+	severity := published[0].Severity
+	mu.Unlock()
+	if severity != 10 {
+		t.Errorf("the stop was published at severity %d", severity)
+	}
+	if active := svc.Active("acquire"); !slices.Equal(active, []string{"camera.video.usb-2", "station.spectra"}) {
+		t.Errorf("open: %v", active)
+	}
+	// Its last delivery ending starts the clock; one granted before it runs out clears it.
+	stop()
+	time.Sleep(50 * time.Millisecond)
+	stop = svc.Feed("acquire", "camera.video.usb-2", func(streams.Frame) {}, nil)
+	time.Sleep(300 * time.Millisecond)
+	if n := len(stops()); n != 1 {
+		t.Fatalf("a stream whose delivery came back was stopped: %v", stops())
+	}
+	stop()
+	time.Sleep(400 * time.Millisecond)
+	if got := stops(); len(got) != 2 || got[1] != `{"reason":"unwatched","stream":"camera.video.usb-2"}` {
+		t.Errorf("stopped %v", got)
+	}
+	// Where the Core is told, it stops the stream itself, on the Session.
+	svc2 := streams.New(streams.Config{Root: root, Instance: "bench", UnwatchedAfter: 100 * time.Millisecond,
+		Unwatched: func(unitID, stream string) { mu.Lock(); defer mu.Unlock(); told = append(told, unitID+" "+stream) }})
+	t.Cleanup(func() { svc2.CloseAll("archive", streams.UnitExited) })
+	if _, _, err := svc2.Open("archive", 1, "archive.index", streams.Tolerances{StopsUnwatched: true}, streams.Offers{}); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(300 * time.Millisecond)
+	mu.Lock()
+	defer mu.Unlock()
+	if !slices.Equal(told, []string{"archive archive.index"}) {
+		t.Errorf("the Core was told %v", told)
+	}
+}

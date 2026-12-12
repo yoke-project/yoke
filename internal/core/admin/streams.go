@@ -36,7 +36,7 @@ func (c *Core) stream(id, stream string) (streams.Tolerances, uint64, *administr
 	if m, ok := c.Manifest(plugin); ok && plugin != "" {
 		for _, s := range m.Streams {
 			if s.ID == name && (!s.Family || name != stream) {
-				declared = &streams.Tolerances{Loss: s.ToleratesLoss, Reorder: s.ToleratesReorder, MaxFrame: s.MaxFrame}
+				declared = &streams.Tolerances{Loss: s.ToleratesLoss, Reorder: s.ToleratesReorder, MaxFrame: s.MaxFrame, StopsUnwatched: s.StopsUnwatched}
 				if maxFrame > 0 {
 					declared.MaxFrame = maxFrame
 				}
