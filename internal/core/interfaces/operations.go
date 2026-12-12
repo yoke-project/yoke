@@ -270,7 +270,8 @@ func (s *Surface) stream(id, stream string) (streams.Tolerances, uint64, *interf
 	if maxFrame == 0 {
 		maxFrame = m.Streams[i].MaxFrame
 	}
-	return streams.Tolerances{Loss: m.Streams[i].ToleratesLoss, Reorder: m.Streams[i].ToleratesReorder, MaxFrame: maxFrame}, incarnation, nil
+	return streams.Tolerances{Loss: m.Streams[i].ToleratesLoss, Reorder: m.Streams[i].ToleratesReorder, MaxFrame: maxFrame,
+		StopsUnwatched: m.Streams[i].StopsUnwatched}, incarnation, nil
 }
 
 func done() *interfacev1.Acknowledged {

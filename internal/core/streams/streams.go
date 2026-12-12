@@ -17,6 +17,7 @@ import (
 	"slices"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"golang.org/x/sys/unix"
 
@@ -89,7 +90,13 @@ type Tolerances struct {
 	Loss, Reorder bool
 	// MaxFrame is the largest payload the stream declares it emits; zero is the default, 1 MiB.
 	MaxFrame int64
+	// StopsUnwatched is a stream the Core stops when it flows with no delivery for UnwatchedAfter.
+	StopsUnwatched bool
 }
+
+// UnwatchedAfter is how long a stream declaring stops_unwatched flows with no delivery before the Core
+// stops it. It is the Core's and not declarable.
+const UnwatchedAfter = 10 * time.Second
 
 // largest is the stream's largest payload, the default where it declares none.
 func (t Tolerances) largest() int64 {
@@ -141,6 +148,11 @@ type Config struct {
 	Deliver func(Frame)
 	// Publish is told that a stream stopped, and why. Optional.
 	Publish func(event.Event)
+	// Unwatched is told a stream that flowed UnwatchedAfter with no delivery: it stops it as the Core stops
+	// any stream, on the Session, with reason Unwatched. Without it the transport is closed so. Optional.
+	Unwatched func(unitID, stream string)
+	// UnwatchedAfter replaces the figure, for a test. Zero is the figure.
+	UnwatchedAfter time.Duration
 }
 
 // Service holds every stream's transport.
@@ -180,6 +192,8 @@ type flow struct {
 	relayed atomic.Uint64
 	// ring is the stream's ring, where it is carried on one.
 	ring *ring.Ring
+	// unwatched is the clock of a stream that stops unwatched, running while it has no delivery.
+	unwatched *time.Timer
 }
 
 // New is a service with no transport open.
@@ -266,6 +280,7 @@ func (s *Service) Open(unitID string, incarnation uint64, stream string, t Toler
 		})
 	}
 	s.open[k] = f
+	s.watch(k)
 	if f.ring != nil {
 		for fd := range s.feeds {
 			if fd.key == k && fd.opened != nil {
@@ -628,6 +643,9 @@ func (s *Service) Discard(unitID, stream string) {
 	delete(s.open, key{unitID, stream})
 	s.mu.Unlock()
 	if open {
+		s.mu.Lock()
+		f.stopClock()
+		s.mu.Unlock()
 		f.closer()
 		os.Remove(f.address)
 		s.cfg.Log.Info("stream", "unit", unitID, "stream", stream, "event", "discarded")
@@ -670,6 +688,7 @@ func (s *Service) CloseAll(unitID, reason string) {
 // remove ends a flow: the socket goes first, so nothing more arrives, then the stop is published.
 func (s *Service) remove(f *flow, reason string) {
 	s.mu.Lock()
+	f.stopClock()
 	var stopped []func()
 	for fd := range s.feeds {
 		if fd.key == f.key && fd.stopped != nil {
@@ -688,6 +707,60 @@ func (s *Service) remove(f *flow, reason string) {
 	if s.cfg.Publish != nil {
 		s.cfg.Publish(event.StreamStopped(f.unit, f.incarnation, f.stream, reason, routine(reason)))
 	}
+}
+
+// watch starts a stream's clock where it stops unwatched, flows, and has no delivery; a clock running is
+// left to run. The lock is held.
+func (s *Service) watch(k key) {
+	f, open := s.open[k]
+	if !open || !f.tolerates.StopsUnwatched || f.unwatched != nil {
+		return
+	}
+	for fd := range s.feeds {
+		if fd.key == k {
+			return
+		}
+	}
+	after := s.cfg.UnwatchedAfter
+	if after <= 0 {
+		after = UnwatchedAfter
+	}
+	f.unwatched = time.AfterFunc(after, func() { s.ranOut(f) })
+}
+
+// watched clears a stream's clock: a delivery was granted. The lock is held.
+func (s *Service) watched(k key) {
+	if f, open := s.open[k]; open {
+		f.stopClock()
+	}
+}
+
+// stopClock stops a flow's clock, if it runs. The lock is held.
+func (f *flow) stopClock() {
+	if f.unwatched != nil {
+		f.unwatched.Stop()
+		f.unwatched = nil
+	}
+}
+
+// ranOut stops a stream whose clock ran out, unless it was cleared or the flow ended meanwhile.
+func (s *Service) ranOut(f *flow) {
+	s.mu.Lock()
+	current := s.open[f.key] == f && f.unwatched != nil
+	for fd := range s.feeds {
+		current = current && fd.key != f.key
+	}
+	f.unwatched = nil
+	s.mu.Unlock()
+	if !current {
+		return
+	}
+	s.cfg.Log.Info("stream", "unit", f.unit, "stream", f.stream, "event", "unwatched")
+	if s.cfg.Unwatched != nil {
+		s.cfg.Unwatched(f.unit, f.stream)
+		return
+	}
+	s.Close(f.unit, f.stream, Unwatched)
 }
 
 // Active are a unit's streams whose transport is open, in the order of their identities.
@@ -711,10 +784,12 @@ func (s *Service) Feed(unitID, stream string, to func(Frame), released func()) (
 	fd := &feed{key: key{unitID, stream}, to: to, released: released}
 	s.mu.Lock()
 	s.feeds[fd] = true
+	s.watched(fd.key)
 	s.mu.Unlock()
 	return func() {
 		s.mu.Lock()
 		delete(s.feeds, fd)
+		s.watch(fd.key)
 		s.mu.Unlock()
 	}
 }
@@ -727,6 +802,7 @@ func (s *Service) FeedRing(unitID, stream string, opened func(*os.File), stopped
 	fd := &feed{key: key{unitID, stream}, released: released, opened: opened, stopped: stopped}
 	s.mu.Lock()
 	s.feeds[fd] = true
+	s.watched(fd.key)
 	var readable *os.File
 	if f, open := s.open[fd.key]; open && f.ring != nil {
 		readable, _ = f.ring.ReaderFile()
@@ -738,6 +814,7 @@ func (s *Service) FeedRing(unitID, stream string, opened func(*os.File), stopped
 	return func() {
 		s.mu.Lock()
 		delete(s.feeds, fd)
+		s.watch(fd.key)
 		s.mu.Unlock()
 	}
 }

@@ -174,9 +174,25 @@ func (st *State) transports() *streams.Service {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	if st.Streams == nil {
-		st.Streams = streams.New(streams.Config{Root: st.Paths.Root, Instance: st.Paths.Name, Log: st.Log, Publish: st.publish})
+		st.Streams = streams.New(streams.Config{Root: st.Paths.Root, Instance: st.Paths.Name, Log: st.Log, Publish: st.publish,
+			Unwatched: st.stopUnwatched})
 	}
 	return st.Streams
+}
+
+// stopUnwatched stops a stream nobody watched as the Core stops any stream: the unit is handed the stop on
+// its Session, then the transport is removed whatever it answered.
+func (st *State) stopUnwatched(unitID, stream string) {
+	go func() {
+		if st.Session != nil {
+			if id, ok := st.Session.Of(unitID); ok {
+				ctx, cancel := context.WithTimeout(context.Background(), admin.Wait)
+				defer cancel()
+				st.Session.Instruct(ctx, id, &pluginv1.Control{Kind: &pluginv1.Control_Stop_{Stop: &pluginv1.Control_Stop{Stream: stream}}})
+			}
+		}
+		st.Streams.Close(unitID, stream, streams.Unwatched)
+	}()
 }
 
 // OnStop registers what undoes a step. The stop runs them in the reverse of the order they were given.
