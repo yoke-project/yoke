@@ -198,7 +198,7 @@
 | **Label** | blocking |
 | **Precondition** | keys of 32 and 33 bytes, empty, with a capital, a dot and an underscore; labels empty, of 64 and 65 bytes, with a tab and with a letter outside ASCII |
 | **Action** | each is checked as the Core checks an offer |
-| **Expected** | a key of `[a-z0-9-]` from 1 to 32 bytes passes and no other; a label of printable ASCII up to 64 bytes passes, empty included, and no other; a member is named `<family>.<key>` |
+| **Expected** | a key of `[a-z0-9-]` from 1 to 16 bytes passes and no other; a label of printable ASCII up to 64 bytes passes, empty included, and no other; a member is named `<family>.<key>` |
 
 ## yoke:the-manifest.16 — no declared stream lies under a family
 

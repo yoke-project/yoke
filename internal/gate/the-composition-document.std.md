@@ -170,6 +170,6 @@
 | **Method** | test |
 | **Not applicable in** | — |
 | **Label** | blocking |
-| **Precondition** | a Plugin unit whose Manifest declares one family, its identifier as long as makes a member's subscriber path — the family, a dot, a key of 32 bytes, a subscriber — 107 characters, then 108 |
+| **Precondition** | a Plugin unit whose Manifest declares one family, its identifier as long as makes a member's subscriber path — the family, a dot, a key of 16 bytes, a subscriber — 107 characters, then 108 |
 | **Action** | the gate checks the composition at start |
 | **Expected** | 107 passes and 108 is refused `socket.path.ceiling`: a key the unit names at runtime is measured before anything runs, at its widest |

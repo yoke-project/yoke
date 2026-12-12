@@ -502,7 +502,7 @@ capabilities:
 
 // std: yoke:the-manifest.15
 func TestAMembersKeyAndALabelAreBounded(t *testing.T) {
-	for key, want := range map[string]bool{"usb-1-2": true, strings.Repeat("a", 32): true, strings.Repeat("a", 33): false, "": false, "Usb": false, "a.b": false, "a_b": false} {
+	for key, want := range map[string]bool{"usb-1-2": true, strings.Repeat("a", 16): true, strings.Repeat("a", 17): false, "": false, "Usb": false, "a.b": false, "a_b": false} {
 		if gate.KeyOK(key) != want {
 			t.Errorf("the key %q: %v, want %v", key, !want, want)
 		}
