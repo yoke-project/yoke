@@ -251,7 +251,10 @@ func TestTheRegistrationRequestCarriesTheClaim(t *testing.T) {
 	files := definitions(t)
 	request := message(t, files, "RegisterRequest")
 	same(t, "the request", fields(request),
-		[]string{"plugin", "unit", "token", "protocol", "artifact_version", "language", "sdk_line", "declared", "transports"})
+		[]string{"plugin", "unit", "token", "protocol", "artifact_version", "language", "sdk_line", "declared", "transports", "families"})
+	if families := request.Fields().ByName("families"); families == nil || families.Kind() != protoreflect.BoolKind {
+		t.Errorf("whether the library offers families is not a flag")
+	}
 	if kind := request.Fields().ByName("protocol").Kind(); kind != protoreflect.Uint32Kind {
 		t.Errorf("the protocol version is %v, want an integer", kind)
 	}
@@ -307,7 +310,9 @@ func TestTheEnvelopeCarriesFourFieldsAndOnePayload(t *testing.T) {
 // std: yoke:plugin-contract.08
 func TestEachPayloadCarriesWhatItsFamilyAnswers(t *testing.T) {
 	files := definitions(t)
-	same(t, "a session message", union(t, message(t, files, "SessionMessage"), "kind"), []string{"open", "close", "revoked"})
+	same(t, "a session message", union(t, message(t, files, "SessionMessage"), "kind"), []string{"open", "close", "revoked", "stream_offer", "stream_withdraw"})
+	same(t, "an offer of a family's member", fields(message(t, files, "SessionMessage.StreamOffer")), []string{"family", "key", "max_frame", "label"})
+	same(t, "a withdrawal of a family's member", fields(message(t, files, "SessionMessage.StreamWithdraw")), []string{"family", "key"})
 	same(t, "an open", fields(message(t, files, "SessionMessage.Open")), nil)
 	same(t, "a close", fields(message(t, files, "SessionMessage.Close")), nil)
 	same(t, "a revocation", fields(message(t, files, "SessionMessage.Revoked")), []string{"cause", "line"})
@@ -369,6 +374,12 @@ var codes = []string{
 	"stream.inactive",
 	"command.unknown",
 	"query.unknown",
+	"stream.member.key",
+	"stream.member.offered",
+	"stream.member.unknown",
+	"stream.member.max_frame",
+	"stream.member.label",
+	"stream.family.full",
 }
 
 // codeOf reads the dotted name a value of Code states in its `code` option.

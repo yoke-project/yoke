@@ -76,6 +76,18 @@ const (
 	Code_CODE_COMMAND_UNKNOWN Code = 22
 	// A response names a question that was never asked.
 	Code_CODE_QUERY_UNKNOWN Code = 23
+	// An offered key is not [a-z0-9-], 1 to 32 bytes.
+	Code_CODE_STREAM_MEMBER_KEY Code = 24
+	// The key is already offered.
+	Code_CODE_STREAM_MEMBER_OFFERED Code = 25
+	// A withdrawal names a key not offered.
+	Code_CODE_STREAM_MEMBER_UNKNOWN Code = 26
+	// An offered max_frame is above the family's.
+	Code_CODE_STREAM_MEMBER_MAX_FRAME Code = 27
+	// An offered label is not printable ASCII, or is longer than 64 bytes.
+	Code_CODE_STREAM_MEMBER_LABEL Code = 28
+	// The family already has as many members as its instances.
+	Code_CODE_STREAM_FAMILY_FULL Code = 29
 )
 
 // Enum value maps for Code.
@@ -105,6 +117,12 @@ var (
 		21: "CODE_STREAM_INACTIVE",
 		22: "CODE_COMMAND_UNKNOWN",
 		23: "CODE_QUERY_UNKNOWN",
+		24: "CODE_STREAM_MEMBER_KEY",
+		25: "CODE_STREAM_MEMBER_OFFERED",
+		26: "CODE_STREAM_MEMBER_UNKNOWN",
+		27: "CODE_STREAM_MEMBER_MAX_FRAME",
+		28: "CODE_STREAM_MEMBER_LABEL",
+		29: "CODE_STREAM_FAMILY_FULL",
 	}
 	Code_value = map[string]int32{
 		"CODE_UNSPECIFIED":                       0,
@@ -131,6 +149,12 @@ var (
 		"CODE_STREAM_INACTIVE":                   21,
 		"CODE_COMMAND_UNKNOWN":                   22,
 		"CODE_QUERY_UNKNOWN":                     23,
+		"CODE_STREAM_MEMBER_KEY":                 24,
+		"CODE_STREAM_MEMBER_OFFERED":             25,
+		"CODE_STREAM_MEMBER_UNKNOWN":             26,
+		"CODE_STREAM_MEMBER_MAX_FRAME":           27,
+		"CODE_STREAM_MEMBER_LABEL":               28,
+		"CODE_STREAM_FAMILY_FULL":                29,
 	}
 )
 
@@ -184,7 +208,7 @@ var File_yoke_plugin_v1_codes_proto protoreflect.FileDescriptor
 
 const file_yoke_plugin_v1_codes_proto_rawDesc = "" +
 	"\n" +
-	"\x1ayoke/plugin/v1/codes.proto\x12\x0eyoke.plugin.v1\x1a google/protobuf/descriptor.proto*\xbd\v\n" +
+	"\x1ayoke/plugin/v1/codes.proto\x12\x0eyoke.plugin.v1\x1a google/protobuf/descriptor.proto*\x91\x0e\n" +
 	"\x04Code\x12\x14\n" +
 	"\x10CODE_UNSPECIFIED\x10\x00\x12K\n" +
 	"#CODE_ADMISSION_STRUCTURAL_MALFORMED\x10\x01\x1a\"\x82\xb5\x18\x1eadmission.structural.malformed\x12Q\n" +
@@ -210,7 +234,13 @@ const file_yoke_plugin_v1_codes_proto_rawDesc = "" +
 	"\x15CODE_SCOPE_UNDECLARED\x10\x14\x1a\x14\x82\xb5\x18\x10scope.undeclared\x12-\n" +
 	"\x14CODE_STREAM_INACTIVE\x10\x15\x1a\x13\x82\xb5\x18\x0fstream.inactive\x12-\n" +
 	"\x14CODE_COMMAND_UNKNOWN\x10\x16\x1a\x13\x82\xb5\x18\x0fcommand.unknown\x12)\n" +
-	"\x12CODE_QUERY_UNKNOWN\x10\x17\x1a\x11\x82\xb5\x18\rquery.unknown:7\n" +
+	"\x12CODE_QUERY_UNKNOWN\x10\x17\x1a\x11\x82\xb5\x18\rquery.unknown\x121\n" +
+	"\x16CODE_STREAM_MEMBER_KEY\x10\x18\x1a\x15\x82\xb5\x18\x11stream.member.key\x129\n" +
+	"\x1aCODE_STREAM_MEMBER_OFFERED\x10\x19\x1a\x19\x82\xb5\x18\x15stream.member.offered\x129\n" +
+	"\x1aCODE_STREAM_MEMBER_UNKNOWN\x10\x1a\x1a\x19\x82\xb5\x18\x15stream.member.unknown\x12=\n" +
+	"\x1cCODE_STREAM_MEMBER_MAX_FRAME\x10\x1b\x1a\x1b\x82\xb5\x18\x17stream.member.max_frame\x125\n" +
+	"\x18CODE_STREAM_MEMBER_LABEL\x10\x1c\x1a\x17\x82\xb5\x18\x13stream.member.label\x123\n" +
+	"\x17CODE_STREAM_FAMILY_FULL\x10\x1d\x1a\x16\x82\xb5\x18\x12stream.family.full:7\n" +
 	"\x04code\x12!.google.protobuf.EnumValueOptions\x18І\x03 \x01(\tR\x04codeB<Z:github.com/yoke-project/yoke/proto/yoke/plugin/v1;pluginv1b\x06proto3"
 
 var (

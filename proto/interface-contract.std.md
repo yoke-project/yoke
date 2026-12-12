@@ -55,7 +55,7 @@
 | **Label** | blocking |
 | **Precondition** | the definitions of a record, of a snapshot and of the answer to `read` |
 | **Action** | enumerate a record's union; read a unit's and a channel's records |
-| **Expected** | a record is one of `instance`, `unit` and `channel`, and of no other kind; a unit's carries its declared identity and kind, what is observed of it — state, incarnation, the moment of the last transition, its condition and the streams activated — and what a channel may address on it: the streams, commands and questions granted; a channel's carries its name, projection, address class and cardinality, and whether it is attached and by which client, whether it is suspended, in which grade, by which channel and for which reason; a read's answer and a snapshot both hold records, the snapshot with the sequence it was taken at |
+| **Expected** | a record is one of `instance`, `unit` and `channel`, and of no other kind; a unit's carries its declared identity and kind, what is observed of it — state, incarnation, the moment of the last transition, its condition, the streams activated and the members of its families offered, each with its family and label — and what a channel may address on it: the streams, commands and questions granted; a channel's carries its name, projection, address class and cardinality, and whether it is attached and by which client, whether it is suspended, in which grade, by which channel and for which reason; a read's answer and a snapshot both hold records, the snapshot with the sequence it was taken at |
 
 ## yoke:interface-contract.05 — a command and a question carry an opaque payload, and come back correlated
 

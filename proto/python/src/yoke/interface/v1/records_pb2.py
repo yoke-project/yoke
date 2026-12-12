@@ -25,7 +25,7 @@ _sym_db = _symbol_database.Default()
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1fyoke/interface/v1/records.proto\x12\x11yoke.interface.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xae\x01\n\x06Record\x12\x35\n\x08instance\x18\x01 \x01(\x0b\x32!.yoke.interface.v1.InstanceRecordH\x00\x12-\n\x04unit\x18\x02 \x01(\x0b\x32\x1d.yoke.interface.v1.UnitRecordH\x00\x12\x33\n\x07\x63hannel\x18\x03 \x01(\x0b\x32 .yoke.interface.v1.ChannelRecordH\x00\x42\t\n\x07subject\"\\\n\x0eInstanceRecord\x12\r\n\x05ready\x18\x01 \x01(\x08\x12\x10\n\x08stopping\x18\x02 \x01(\x08\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xc7\x03\n\nUnitRecord\x12\x38\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32&.yoke.interface.v1.UnitRecord.Declared\x12\x38\n\x08observed\x18\x02 \x01(\x0b\x32&.yoke.interface.v1.UnitRecord.Observed\x12:\n\taddressed\x18\x03 \x01(\x0b\x32\'.yoke.interface.v1.UnitRecord.Addressed\x1a*\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04kind\x18\x02 \x01(\t\x1a\x9b\x01\n\x08Observed\x12\r\n\x05state\x18\x01 \x01(\t\x12\x13\n\x0bincarnation\x18\x02 \x01(\x04\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12/\n\tcondition\x18\x04 \x01(\x0b\x32\x1c.yoke.interface.v1.Condition\x12\x0f\n\x07streams\x18\x05 \x03(\t\x1a?\n\tAddressed\x12\x0f\n\x07streams\x18\x01 \x03(\t\x12\x10\n\x08\x63ommands\x18\x02 \x03(\t\x12\x0f\n\x07queries\x18\x03 \x03(\t\"S\n\tCondition\x12\r\n\x05grade\x18\x01 \x01(\r\x12\x0c\n\x04line\x18\x02 \x01(\t\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xcb\x02\n\rChannelRecord\x12;\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32).yoke.interface.v1.ChannelRecord.Declared\x12;\n\x08observed\x18\x02 \x01(\x0b\x32).yoke.interface.v1.ChannelRecord.Observed\x1aT\n\x08\x44\x65\x63lared\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12\x15\n\raddress_class\x18\x03 \x01(\t\x12\x0f\n\x07\x63lients\x18\x04 \x01(\t\x1aj\n\x08Observed\x12\x10\n\x08\x61ttached\x18\x01 \x01(\x08\x12\x0e\n\x06\x63lient\x18\x02 \x01(\t\x12\x11\n\tsuspended\x18\x03 \x01(\x08\x12\r\n\x05grade\x18\x04 \x01(\t\x12\n\n\x02\x62y\x18\x05 \x01(\t\x12\x0e\n\x06reason\x18\x06 \x01(\t\"B\n\x08Snapshot\x12\n\n\x02\x61t\x18\x01 \x01(\x04\x12*\n\x07records\x18\x02 \x03(\x0b\x32\x19.yoke.interface.v1.Record\"5\n\x07Records\x12*\n\x07records\x18\x01 \x03(\x0b\x32\x19.yoke.interface.v1.RecordBBZ@github.com/yoke-project/yoke/proto/yoke/interface/v1;interfacev1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1fyoke/interface/v1/records.proto\x12\x11yoke.interface.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xae\x01\n\x06Record\x12\x35\n\x08instance\x18\x01 \x01(\x0b\x32!.yoke.interface.v1.InstanceRecordH\x00\x12-\n\x04unit\x18\x02 \x01(\x0b\x32\x1d.yoke.interface.v1.UnitRecordH\x00\x12\x33\n\x07\x63hannel\x18\x03 \x01(\x0b\x32 .yoke.interface.v1.ChannelRecordH\x00\x42\t\n\x07subject\"\\\n\x0eInstanceRecord\x12\r\n\x05ready\x18\x01 \x01(\x08\x12\x10\n\x08stopping\x18\x02 \x01(\x08\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xfa\x03\n\nUnitRecord\x12\x38\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32&.yoke.interface.v1.UnitRecord.Declared\x12\x38\n\x08observed\x18\x02 \x01(\x0b\x32&.yoke.interface.v1.UnitRecord.Observed\x12:\n\taddressed\x18\x03 \x01(\x0b\x32\'.yoke.interface.v1.UnitRecord.Addressed\x1a*\n\x08\x44\x65\x63lared\x12\x10\n\x08identity\x18\x01 \x01(\t\x12\x0c\n\x04kind\x18\x02 \x01(\t\x1a\xce\x01\n\x08Observed\x12\r\n\x05state\x18\x01 \x01(\t\x12\x13\n\x0bincarnation\x18\x02 \x01(\x04\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\x12/\n\tcondition\x18\x04 \x01(\x0b\x32\x1c.yoke.interface.v1.Condition\x12\x0f\n\x07streams\x18\x05 \x03(\t\x12\x31\n\x07offered\x18\x06 \x03(\x0b\x32 .yoke.interface.v1.OfferedStream\x1a?\n\tAddressed\x12\x0f\n\x07streams\x18\x01 \x03(\t\x12\x10\n\x08\x63ommands\x18\x02 \x03(\t\x12\x0f\n\x07queries\x18\x03 \x03(\t\">\n\rOfferedStream\x12\x0e\n\x06stream\x18\x01 \x01(\t\x12\x0e\n\x06\x66\x61mily\x18\x02 \x01(\t\x12\r\n\x05label\x18\x03 \x01(\t\"S\n\tCondition\x12\r\n\x05grade\x18\x01 \x01(\r\x12\x0c\n\x04line\x18\x02 \x01(\t\x12)\n\x05since\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.Timestamp\"\xcb\x02\n\rChannelRecord\x12;\n\x08\x64\x65\x63lared\x18\x01 \x01(\x0b\x32).yoke.interface.v1.ChannelRecord.Declared\x12;\n\x08observed\x18\x02 \x01(\x0b\x32).yoke.interface.v1.ChannelRecord.Observed\x1aT\n\x08\x44\x65\x63lared\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\x12\n\nprojection\x18\x02 \x01(\t\x12\x15\n\raddress_class\x18\x03 \x01(\t\x12\x0f\n\x07\x63lients\x18\x04 \x01(\t\x1aj\n\x08Observed\x12\x10\n\x08\x61ttached\x18\x01 \x01(\x08\x12\x0e\n\x06\x63lient\x18\x02 \x01(\t\x12\x11\n\tsuspended\x18\x03 \x01(\x08\x12\r\n\x05grade\x18\x04 \x01(\t\x12\n\n\x02\x62y\x18\x05 \x01(\t\x12\x0e\n\x06reason\x18\x06 \x01(\t\"B\n\x08Snapshot\x12\n\n\x02\x61t\x18\x01 \x01(\x04\x12*\n\x07records\x18\x02 \x03(\x0b\x32\x19.yoke.interface.v1.Record\"5\n\x07Records\x12*\n\x07records\x18\x01 \x03(\x0b\x32\x19.yoke.interface.v1.RecordBBZ@github.com/yoke-project/yoke/proto/yoke/interface/v1;interfacev1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -38,23 +38,25 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_INSTANCERECORD']._serialized_start=264
   _globals['_INSTANCERECORD']._serialized_end=356
   _globals['_UNITRECORD']._serialized_start=359
-  _globals['_UNITRECORD']._serialized_end=814
+  _globals['_UNITRECORD']._serialized_end=865
   _globals['_UNITRECORD_DECLARED']._serialized_start=549
   _globals['_UNITRECORD_DECLARED']._serialized_end=591
   _globals['_UNITRECORD_OBSERVED']._serialized_start=594
-  _globals['_UNITRECORD_OBSERVED']._serialized_end=749
-  _globals['_UNITRECORD_ADDRESSED']._serialized_start=751
-  _globals['_UNITRECORD_ADDRESSED']._serialized_end=814
-  _globals['_CONDITION']._serialized_start=816
-  _globals['_CONDITION']._serialized_end=899
-  _globals['_CHANNELRECORD']._serialized_start=902
-  _globals['_CHANNELRECORD']._serialized_end=1233
-  _globals['_CHANNELRECORD_DECLARED']._serialized_start=1041
-  _globals['_CHANNELRECORD_DECLARED']._serialized_end=1125
-  _globals['_CHANNELRECORD_OBSERVED']._serialized_start=1127
-  _globals['_CHANNELRECORD_OBSERVED']._serialized_end=1233
-  _globals['_SNAPSHOT']._serialized_start=1235
-  _globals['_SNAPSHOT']._serialized_end=1301
-  _globals['_RECORDS']._serialized_start=1303
-  _globals['_RECORDS']._serialized_end=1356
+  _globals['_UNITRECORD_OBSERVED']._serialized_end=800
+  _globals['_UNITRECORD_ADDRESSED']._serialized_start=802
+  _globals['_UNITRECORD_ADDRESSED']._serialized_end=865
+  _globals['_OFFEREDSTREAM']._serialized_start=867
+  _globals['_OFFEREDSTREAM']._serialized_end=929
+  _globals['_CONDITION']._serialized_start=931
+  _globals['_CONDITION']._serialized_end=1014
+  _globals['_CHANNELRECORD']._serialized_start=1017
+  _globals['_CHANNELRECORD']._serialized_end=1348
+  _globals['_CHANNELRECORD_DECLARED']._serialized_start=1156
+  _globals['_CHANNELRECORD_DECLARED']._serialized_end=1240
+  _globals['_CHANNELRECORD_OBSERVED']._serialized_start=1242
+  _globals['_CHANNELRECORD_OBSERVED']._serialized_end=1348
+  _globals['_SNAPSHOT']._serialized_start=1350
+  _globals['_SNAPSHOT']._serialized_end=1416
+  _globals['_RECORDS']._serialized_start=1418
+  _globals['_RECORDS']._serialized_end=1471
 # @@protoc_insertion_point(module_scope)

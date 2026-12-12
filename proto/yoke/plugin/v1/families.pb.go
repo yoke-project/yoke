@@ -200,6 +200,8 @@ type SessionMessage struct {
 	//	*SessionMessage_Open_
 	//	*SessionMessage_Close_
 	//	*SessionMessage_Revoked_
+	//	*SessionMessage_StreamOffer_
+	//	*SessionMessage_StreamWithdraw_
 	Kind          isSessionMessage_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -269,6 +271,24 @@ func (x *SessionMessage) GetRevoked() *SessionMessage_Revoked {
 	return nil
 }
 
+func (x *SessionMessage) GetStreamOffer() *SessionMessage_StreamOffer {
+	if x != nil {
+		if x, ok := x.Kind.(*SessionMessage_StreamOffer_); ok {
+			return x.StreamOffer
+		}
+	}
+	return nil
+}
+
+func (x *SessionMessage) GetStreamWithdraw() *SessionMessage_StreamWithdraw {
+	if x != nil {
+		if x, ok := x.Kind.(*SessionMessage_StreamWithdraw_); ok {
+			return x.StreamWithdraw
+		}
+	}
+	return nil
+}
+
 type isSessionMessage_Kind interface {
 	isSessionMessage_Kind()
 }
@@ -285,11 +305,23 @@ type SessionMessage_Revoked_ struct {
 	Revoked *SessionMessage_Revoked `protobuf:"bytes,3,opt,name=revoked,proto3,oneof"`
 }
 
+type SessionMessage_StreamOffer_ struct {
+	StreamOffer *SessionMessage_StreamOffer `protobuf:"bytes,4,opt,name=stream_offer,json=streamOffer,proto3,oneof"`
+}
+
+type SessionMessage_StreamWithdraw_ struct {
+	StreamWithdraw *SessionMessage_StreamWithdraw `protobuf:"bytes,5,opt,name=stream_withdraw,json=streamWithdraw,proto3,oneof"`
+}
+
 func (*SessionMessage_Open_) isSessionMessage_Kind() {}
 
 func (*SessionMessage_Close_) isSessionMessage_Kind() {}
 
 func (*SessionMessage_Revoked_) isSessionMessage_Kind() {}
+
+func (*SessionMessage_StreamOffer_) isSessionMessage_Kind() {}
+
+func (*SessionMessage_StreamWithdraw_) isSessionMessage_Kind() {}
 
 // From the Core: what this unit should do.
 type Control struct {
@@ -930,6 +962,130 @@ func (x *SessionMessage_Revoked) GetLine() string {
 	return ""
 }
 
+// From the unit: a member of a family it declared, named <family>.<key>, may now be started. Creates no
+// transport. The key is [a-z0-9-], 1 to 32 bytes. max_frame, where not zero, lowers the family's for
+// this member; label, where not empty, replaces the family's: a media type the Core never reads.
+type SessionMessage_StreamOffer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Family        string                 `protobuf:"bytes,1,opt,name=family,proto3" json:"family,omitempty"`
+	Key           string                 `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	MaxFrame      uint64                 `protobuf:"varint,3,opt,name=max_frame,json=maxFrame,proto3" json:"max_frame,omitempty"`
+	Label         string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionMessage_StreamOffer) Reset() {
+	*x = SessionMessage_StreamOffer{}
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionMessage_StreamOffer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionMessage_StreamOffer) ProtoMessage() {}
+
+func (x *SessionMessage_StreamOffer) ProtoReflect() protoreflect.Message {
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionMessage_StreamOffer.ProtoReflect.Descriptor instead.
+func (*SessionMessage_StreamOffer) Descriptor() ([]byte, []int) {
+	return file_yoke_plugin_v1_families_proto_rawDescGZIP(), []int{0, 3}
+}
+
+func (x *SessionMessage_StreamOffer) GetFamily() string {
+	if x != nil {
+		return x.Family
+	}
+	return ""
+}
+
+func (x *SessionMessage_StreamOffer) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *SessionMessage_StreamOffer) GetMaxFrame() uint64 {
+	if x != nil {
+		return x.MaxFrame
+	}
+	return 0
+}
+
+func (x *SessionMessage_StreamOffer) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+// From the unit: the member no longer exists. Stopped if it flows; its deliveries end.
+type SessionMessage_StreamWithdraw struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Family        string                 `protobuf:"bytes,1,opt,name=family,proto3" json:"family,omitempty"`
+	Key           string                 `protobuf:"bytes,2,opt,name=key,proto3" json:"key,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionMessage_StreamWithdraw) Reset() {
+	*x = SessionMessage_StreamWithdraw{}
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionMessage_StreamWithdraw) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionMessage_StreamWithdraw) ProtoMessage() {}
+
+func (x *SessionMessage_StreamWithdraw) ProtoReflect() protoreflect.Message {
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionMessage_StreamWithdraw.ProtoReflect.Descriptor instead.
+func (*SessionMessage_StreamWithdraw) Descriptor() ([]byte, []int) {
+	return file_yoke_plugin_v1_families_proto_rawDescGZIP(), []int{0, 4}
+}
+
+func (x *SessionMessage_StreamWithdraw) GetFamily() string {
+	if x != nil {
+		return x.Family
+	}
+	return ""
+}
+
+func (x *SessionMessage_StreamWithdraw) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
 // A command type the unit declared, and its payload.
 type Control_Command struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -941,7 +1097,7 @@ type Control_Command struct {
 
 func (x *Control_Command) Reset() {
 	*x = Control_Command{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[11]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -953,7 +1109,7 @@ func (x *Control_Command) String() string {
 func (*Control_Command) ProtoMessage() {}
 
 func (x *Control_Command) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[11]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -995,7 +1151,7 @@ type Control_Activate struct {
 
 func (x *Control_Activate) Reset() {
 	*x = Control_Activate{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[12]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1007,7 +1163,7 @@ func (x *Control_Activate) String() string {
 func (*Control_Activate) ProtoMessage() {}
 
 func (x *Control_Activate) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[12]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1210,7 @@ type Control_Stop struct {
 
 func (x *Control_Stop) Reset() {
 	*x = Control_Stop{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[13]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1066,7 +1222,7 @@ func (x *Control_Stop) String() string {
 func (*Control_Stop) ProtoMessage() {}
 
 func (x *Control_Stop) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[13]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1108,7 +1264,7 @@ type Query_Question struct {
 
 func (x *Query_Question) Reset() {
 	*x = Query_Question{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[14]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1120,7 +1276,7 @@ func (x *Query_Question) String() string {
 func (*Query_Question) ProtoMessage() {}
 
 func (x *Query_Question) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[14]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1180,7 +1336,7 @@ type Query_Answer struct {
 
 func (x *Query_Answer) Reset() {
 	*x = Query_Answer{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[15]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1192,7 +1348,7 @@ func (x *Query_Answer) String() string {
 func (*Query_Answer) ProtoMessage() {}
 
 func (x *Query_Answer) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[15]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1225,7 +1381,7 @@ type Error_Divergence struct {
 
 func (x *Error_Divergence) Reset() {
 	*x = Error_Divergence{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[16]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1237,7 +1393,7 @@ func (x *Error_Divergence) String() string {
 func (*Error_Divergence) ProtoMessage() {}
 
 func (x *Error_Divergence) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[16]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1270,7 +1426,7 @@ type Error_Withheld struct {
 
 func (x *Error_Withheld) Reset() {
 	*x = Error_Withheld{}
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[17]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1438,7 @@ func (x *Error_Withheld) String() string {
 func (*Error_Withheld) ProtoMessage() {}
 
 func (x *Error_Withheld) ProtoReflect() protoreflect.Message {
-	mi := &file_yoke_plugin_v1_families_proto_msgTypes[17]
+	mi := &file_yoke_plugin_v1_families_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1309,11 +1465,13 @@ var File_yoke_plugin_v1_families_proto protoreflect.FileDescriptor
 
 const file_yoke_plugin_v1_families_proto_rawDesc = "" +
 	"\n" +
-	"\x1dyoke/plugin/v1/families.proto\x12\x0eyoke.plugin.v1\"\xd5\x03\n" +
+	"\x1dyoke/plugin/v1/families.proto\x12\x0eyoke.plugin.v1\"\xa8\x06\n" +
 	"\x0eSessionMessage\x129\n" +
 	"\x04open\x18\x01 \x01(\v2#.yoke.plugin.v1.SessionMessage.OpenH\x00R\x04open\x12<\n" +
 	"\x05close\x18\x02 \x01(\v2$.yoke.plugin.v1.SessionMessage.CloseH\x00R\x05close\x12B\n" +
-	"\arevoked\x18\x03 \x01(\v2&.yoke.plugin.v1.SessionMessage.RevokedH\x00R\arevoked\x1a\x06\n" +
+	"\arevoked\x18\x03 \x01(\v2&.yoke.plugin.v1.SessionMessage.RevokedH\x00R\arevoked\x12O\n" +
+	"\fstream_offer\x18\x04 \x01(\v2*.yoke.plugin.v1.SessionMessage.StreamOfferH\x00R\vstreamOffer\x12X\n" +
+	"\x0fstream_withdraw\x18\x05 \x01(\v2-.yoke.plugin.v1.SessionMessage.StreamWithdrawH\x00R\x0estreamWithdraw\x1a\x06\n" +
 	"\x04Open\x1a\a\n" +
 	"\x05Close\x1a\xec\x01\n" +
 	"\aRevoked\x12B\n" +
@@ -1324,7 +1482,15 @@ const file_yoke_plugin_v1_families_proto_rawDesc = "" +
 	"\x13CAUSE_LIVENESS_LOST\x10\x01\x12\x19\n" +
 	"\x15CAUSE_PLUGIN_DISABLED\x10\x02\x12\x18\n" +
 	"\x14CAUSE_SCOPE_EXCEEDED\x10\x03\x12\x1a\n" +
-	"\x16CAUSE_PROTOCOL_FAILURE\x10\x04B\x06\n" +
+	"\x16CAUSE_PROTOCOL_FAILURE\x10\x04\x1aj\n" +
+	"\vStreamOffer\x12\x16\n" +
+	"\x06family\x18\x01 \x01(\tR\x06family\x12\x10\n" +
+	"\x03key\x18\x02 \x01(\tR\x03key\x12\x1b\n" +
+	"\tmax_frame\x18\x03 \x01(\x04R\bmaxFrame\x12\x14\n" +
+	"\x05label\x18\x04 \x01(\tR\x05label\x1a:\n" +
+	"\x0eStreamWithdraw\x12\x16\n" +
+	"\x06family\x18\x01 \x01(\tR\x06family\x12\x10\n" +
+	"\x03key\x18\x02 \x01(\tR\x03keyB\x06\n" +
 	"\x04kind\"\xd2\x04\n" +
 	"\aControl\x12;\n" +
 	"\acommand\x18\x01 \x01(\v2\x1f.yoke.plugin.v1.Control.CommandH\x00R\acommand\x12>\n" +
@@ -1405,49 +1571,53 @@ func file_yoke_plugin_v1_families_proto_rawDescGZIP() []byte {
 }
 
 var file_yoke_plugin_v1_families_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_yoke_plugin_v1_families_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_yoke_plugin_v1_families_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_yoke_plugin_v1_families_proto_goTypes = []any{
-	(SessionMessage_Revoked_Cause)(0), // 0: yoke.plugin.v1.SessionMessage.Revoked.Cause
-	(Control_Activate_Transport)(0),   // 1: yoke.plugin.v1.Control.Activate.Transport
-	(Ack_Outcome)(0),                  // 2: yoke.plugin.v1.Ack.Outcome
-	(*SessionMessage)(nil),            // 3: yoke.plugin.v1.SessionMessage
-	(*Control)(nil),                   // 4: yoke.plugin.v1.Control
-	(*Ack)(nil),                       // 5: yoke.plugin.v1.Ack
-	(*Query)(nil),                     // 6: yoke.plugin.v1.Query
-	(*Data)(nil),                      // 7: yoke.plugin.v1.Data
-	(*Health)(nil),                    // 8: yoke.plugin.v1.Health
-	(*Event)(nil),                     // 9: yoke.plugin.v1.Event
-	(*Error)(nil),                     // 10: yoke.plugin.v1.Error
-	(*SessionMessage_Open)(nil),       // 11: yoke.plugin.v1.SessionMessage.Open
-	(*SessionMessage_Close)(nil),      // 12: yoke.plugin.v1.SessionMessage.Close
-	(*SessionMessage_Revoked)(nil),    // 13: yoke.plugin.v1.SessionMessage.Revoked
-	(*Control_Command)(nil),           // 14: yoke.plugin.v1.Control.Command
-	(*Control_Activate)(nil),          // 15: yoke.plugin.v1.Control.Activate
-	(*Control_Stop)(nil),              // 16: yoke.plugin.v1.Control.Stop
-	(*Query_Question)(nil),            // 17: yoke.plugin.v1.Query.Question
-	(*Query_Answer)(nil),              // 18: yoke.plugin.v1.Query.Answer
-	(*Error_Divergence)(nil),          // 19: yoke.plugin.v1.Error.Divergence
-	(*Error_Withheld)(nil),            // 20: yoke.plugin.v1.Error.Withheld
+	(SessionMessage_Revoked_Cause)(0),     // 0: yoke.plugin.v1.SessionMessage.Revoked.Cause
+	(Control_Activate_Transport)(0),       // 1: yoke.plugin.v1.Control.Activate.Transport
+	(Ack_Outcome)(0),                      // 2: yoke.plugin.v1.Ack.Outcome
+	(*SessionMessage)(nil),                // 3: yoke.plugin.v1.SessionMessage
+	(*Control)(nil),                       // 4: yoke.plugin.v1.Control
+	(*Ack)(nil),                           // 5: yoke.plugin.v1.Ack
+	(*Query)(nil),                         // 6: yoke.plugin.v1.Query
+	(*Data)(nil),                          // 7: yoke.plugin.v1.Data
+	(*Health)(nil),                        // 8: yoke.plugin.v1.Health
+	(*Event)(nil),                         // 9: yoke.plugin.v1.Event
+	(*Error)(nil),                         // 10: yoke.plugin.v1.Error
+	(*SessionMessage_Open)(nil),           // 11: yoke.plugin.v1.SessionMessage.Open
+	(*SessionMessage_Close)(nil),          // 12: yoke.plugin.v1.SessionMessage.Close
+	(*SessionMessage_Revoked)(nil),        // 13: yoke.plugin.v1.SessionMessage.Revoked
+	(*SessionMessage_StreamOffer)(nil),    // 14: yoke.plugin.v1.SessionMessage.StreamOffer
+	(*SessionMessage_StreamWithdraw)(nil), // 15: yoke.plugin.v1.SessionMessage.StreamWithdraw
+	(*Control_Command)(nil),               // 16: yoke.plugin.v1.Control.Command
+	(*Control_Activate)(nil),              // 17: yoke.plugin.v1.Control.Activate
+	(*Control_Stop)(nil),                  // 18: yoke.plugin.v1.Control.Stop
+	(*Query_Question)(nil),                // 19: yoke.plugin.v1.Query.Question
+	(*Query_Answer)(nil),                  // 20: yoke.plugin.v1.Query.Answer
+	(*Error_Divergence)(nil),              // 21: yoke.plugin.v1.Error.Divergence
+	(*Error_Withheld)(nil),                // 22: yoke.plugin.v1.Error.Withheld
 }
 var file_yoke_plugin_v1_families_proto_depIdxs = []int32{
 	11, // 0: yoke.plugin.v1.SessionMessage.open:type_name -> yoke.plugin.v1.SessionMessage.Open
 	12, // 1: yoke.plugin.v1.SessionMessage.close:type_name -> yoke.plugin.v1.SessionMessage.Close
 	13, // 2: yoke.plugin.v1.SessionMessage.revoked:type_name -> yoke.plugin.v1.SessionMessage.Revoked
-	14, // 3: yoke.plugin.v1.Control.command:type_name -> yoke.plugin.v1.Control.Command
-	15, // 4: yoke.plugin.v1.Control.activate:type_name -> yoke.plugin.v1.Control.Activate
-	16, // 5: yoke.plugin.v1.Control.stop:type_name -> yoke.plugin.v1.Control.Stop
-	2,  // 6: yoke.plugin.v1.Ack.outcome:type_name -> yoke.plugin.v1.Ack.Outcome
-	17, // 7: yoke.plugin.v1.Query.question:type_name -> yoke.plugin.v1.Query.Question
-	18, // 8: yoke.plugin.v1.Query.answer:type_name -> yoke.plugin.v1.Query.Answer
-	19, // 9: yoke.plugin.v1.Error.divergent:type_name -> yoke.plugin.v1.Error.Divergence
-	20, // 10: yoke.plugin.v1.Error.withheld:type_name -> yoke.plugin.v1.Error.Withheld
-	0,  // 11: yoke.plugin.v1.SessionMessage.Revoked.cause:type_name -> yoke.plugin.v1.SessionMessage.Revoked.Cause
-	1,  // 12: yoke.plugin.v1.Control.Activate.transport:type_name -> yoke.plugin.v1.Control.Activate.Transport
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	14, // 3: yoke.plugin.v1.SessionMessage.stream_offer:type_name -> yoke.plugin.v1.SessionMessage.StreamOffer
+	15, // 4: yoke.plugin.v1.SessionMessage.stream_withdraw:type_name -> yoke.plugin.v1.SessionMessage.StreamWithdraw
+	16, // 5: yoke.plugin.v1.Control.command:type_name -> yoke.plugin.v1.Control.Command
+	17, // 6: yoke.plugin.v1.Control.activate:type_name -> yoke.plugin.v1.Control.Activate
+	18, // 7: yoke.plugin.v1.Control.stop:type_name -> yoke.plugin.v1.Control.Stop
+	2,  // 8: yoke.plugin.v1.Ack.outcome:type_name -> yoke.plugin.v1.Ack.Outcome
+	19, // 9: yoke.plugin.v1.Query.question:type_name -> yoke.plugin.v1.Query.Question
+	20, // 10: yoke.plugin.v1.Query.answer:type_name -> yoke.plugin.v1.Query.Answer
+	21, // 11: yoke.plugin.v1.Error.divergent:type_name -> yoke.plugin.v1.Error.Divergence
+	22, // 12: yoke.plugin.v1.Error.withheld:type_name -> yoke.plugin.v1.Error.Withheld
+	0,  // 13: yoke.plugin.v1.SessionMessage.Revoked.cause:type_name -> yoke.plugin.v1.SessionMessage.Revoked.Cause
+	1,  // 14: yoke.plugin.v1.Control.Activate.transport:type_name -> yoke.plugin.v1.Control.Activate.Transport
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_yoke_plugin_v1_families_proto_init() }
@@ -1459,6 +1629,8 @@ func file_yoke_plugin_v1_families_proto_init() {
 		(*SessionMessage_Open_)(nil),
 		(*SessionMessage_Close_)(nil),
 		(*SessionMessage_Revoked_)(nil),
+		(*SessionMessage_StreamOffer_)(nil),
+		(*SessionMessage_StreamWithdraw_)(nil),
 	}
 	file_yoke_plugin_v1_families_proto_msgTypes[1].OneofWrappers = []any{
 		(*Control_Command_)(nil),
@@ -1479,7 +1651,7 @@ func file_yoke_plugin_v1_families_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_yoke_plugin_v1_families_proto_rawDesc), len(file_yoke_plugin_v1_families_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

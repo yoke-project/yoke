@@ -23,11 +23,27 @@ message SessionMessage {
     Cause cause = 1;
     string line = 2;
   }
+  // From the unit: a member of a family it declared, named <family>.<key>, may now be started. Creates no
+  // transport. The key is [a-z0-9-], 1 to 32 bytes. max_frame, where not zero, lowers the family's for
+  // this member; label, where not empty, replaces the family's: a media type the Core never reads.
+  message StreamOffer {
+    string family = 1;
+    string key = 2;
+    uint64 max_frame = 3;
+    string label = 4;
+  }
+  // From the unit: the member no longer exists. Stopped if it flows; its deliveries end.
+  message StreamWithdraw {
+    string family = 1;
+    string key = 2;
+  }
 
   oneof kind {
     Open open = 1;
     Close close = 2;
     Revoked revoked = 3;
+    StreamOffer stream_offer = 4;
+    StreamWithdraw stream_withdraw = 5;
   }
 }
 

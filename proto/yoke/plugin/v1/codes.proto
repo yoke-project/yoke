@@ -62,4 +62,16 @@ enum Code {
   CODE_COMMAND_UNKNOWN = 22 [(code) = "command.unknown"];
   // A response names a question that was never asked.
   CODE_QUERY_UNKNOWN = 23 [(code) = "query.unknown"];
+  // An offered key is not [a-z0-9-], 1 to 32 bytes.
+  CODE_STREAM_MEMBER_KEY = 24 [(code) = "stream.member.key"];
+  // The key is already offered.
+  CODE_STREAM_MEMBER_OFFERED = 25 [(code) = "stream.member.offered"];
+  // A withdrawal names a key not offered.
+  CODE_STREAM_MEMBER_UNKNOWN = 26 [(code) = "stream.member.unknown"];
+  // An offered max_frame is above the family's.
+  CODE_STREAM_MEMBER_MAX_FRAME = 27 [(code) = "stream.member.max_frame"];
+  // An offered label is not printable ASCII, or is longer than 64 bytes.
+  CODE_STREAM_MEMBER_LABEL = 28 [(code) = "stream.member.label"];
+  // The family already has as many members as its instances.
+  CODE_STREAM_FAMILY_FULL = 29 [(code) = "stream.family.full"];
 }

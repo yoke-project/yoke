@@ -68,7 +68,7 @@
 | **Label** | blocking |
 | **Precondition** | the registration request's definition |
 | **Action** | enumerate its fields |
-| **Expected** | the plugin and unit identities, the bootstrap token, the protocol version as an integer, the artifact's version, language and SDK line, the declared surface as five lists — capabilities, streams, commands, queries, occurrences — and the transports the library offers beyond the ordered and the framed, as a list of the activation's transport values; and no address, no Session identity and no state |
+| **Expected** | the plugin and unit identities, the bootstrap token, the protocol version as an integer, the artifact's version, language and SDK line, the declared surface as five lists — capabilities, streams, commands, queries, occurrences — and the transports the library offers beyond the ordered and the framed, as a list of the activation's transport values, and whether it offers families of streams, as a flag; and no address, no Session identity and no state |
 
 ## yoke:plugin-contract.06 — the registration answer says how far the request got, and what was withheld item by item
 
@@ -107,7 +107,7 @@
 | **Label** | blocking |
 | **Precondition** | the eight payloads' definitions |
 | **Action** | enumerate each one's fields and the values of its closed sets |
-| **Expected** | every field `08` lists for that family and no other: a session message is `OPEN`, `CLOSE` or `REVOKED` and a revocation names one of four causes and a line; control is a command, a stream's activation naming the stream, the transport — ordered, framed, the shared object, or the ordered or framed on a stream socket with a length — and its address, or a stream's stop; an acknowledgement is `accepted`, `done` or `failed` with a line and no result; a question its type and payload, and the asker, the deadline in milliseconds and the chain the Core fills, and an answer its payload; data a sequence and a payload with no stream; health a grade and a line; an event its class, severity, line and detail; an error its code, message and detail |
+| **Expected** | every field `08` lists for that family and no other: a session message is `OPEN`, `CLOSE`, `REVOKED`, `STREAM_OFFER` or `STREAM_WITHDRAW`, a revocation names one of four causes and a line, an offer a family, a key and optionally a member's largest frame and label, and a withdrawal a family and a key; control is a command, a stream's activation naming the stream, the transport — ordered, framed, the shared object, or the ordered or framed on a stream socket with a length — and its address, or a stream's stop; an acknowledgement is `accepted`, `done` or `failed` with a line and no result; a question its type and payload, and the asker, the deadline in milliseconds and the chain the Core fills, and an answer its payload; data a sequence and a payload with no stream; health a grade and a line; an event its class, severity, line and detail; an error its code, message and detail |
 
 ## yoke:plugin-contract.09 — every code this surface refuses with is stated, and none other
 
@@ -119,8 +119,8 @@
 | **Not applicable in** | — |
 | **Label** | blocking |
 | **Precondition** | the codes the definitions state |
-| **Action** | compare them with the twenty-three `08` lists, and each with the grammar |
-| **Expected** | the same twenty-three, each dotted, lowercase and most general segment first — a code is the machine's answer and appears in a Core, in an SDK and in somebody's error handler at once, so the definitions are where every party reads it from |
+| **Action** | compare them with the twenty-nine `08` lists, and each with the grammar |
+| **Expected** | the same twenty-nine, each dotted, lowercase and most general segment first — a code is the machine's answer and appears in a Core, in an SDK and in somebody's error handler at once, so the definitions are where every party reads it from |
 
 ## yoke:plugin-contract.10 — a refusal is a code, a message and a detail typed per code
 
