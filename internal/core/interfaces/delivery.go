@@ -194,21 +194,31 @@ func (s *Surface) subscribeStream(r *interfacev1.Request, a *attachment) (*inter
 	if !slices.Contains(s.cfg.Units.IDs(), id) || s.cfg.Units.Kind(id) != unit.Plugin || (s.cfg.Use != nil && id != s.cfg.Use.Bound) {
 		return nil, aboutUnit("subject.unknown", id, "nothing this channel may address is the unit "+id)
 	}
-	if s.cfg.Use != nil && !slices.Contains(s.cfg.Use.Streams, stream) {
+	// A family's member is named by the unit's offer, and is its family's for everything declared.
+	declared, memberFrame := stream, int64(0)
+	if s.cfg.Sessions != nil {
+		if o, offered := s.cfg.Sessions.Member(id, stream); offered {
+			declared, memberFrame = o.Family, o.MaxFrame
+		}
+	}
+	if s.cfg.Use != nil && !slices.Contains(s.cfg.Use.Streams, declared) {
 		return nil, s.usedRefusal("stream", stream, aboutItem("use.undeclared", stream, "the need "+s.cfg.Use.Need+" of "+s.cfg.Use.Unit+" does not use the stream "+stream))
 	}
 	m, ok := s.cfg.Declared(id)
 	if !ok {
 		return nil, aboutUnit("subject.unknown", id, "nothing this channel may address is the unit "+id)
 	}
-	at := slices.IndexFunc(m.Streams, func(d gate.Stream) bool { return d.ID == stream })
-	if at < 0 {
-		return nil, aboutItem("scope.undeclared", stream, stream+" was never declared by the unit's Plugin")
+	at := slices.IndexFunc(m.Streams, func(d gate.Stream) bool { return d.ID == declared })
+	if at < 0 || m.Streams[at].Family && declared == stream {
+		return nil, aboutItem("scope.undeclared", stream, stream+" was never declared by the unit's Plugin, nor offered as a member of one of its families")
 	}
-	if ref := s.useGranted("stream", stream); ref != nil {
+	if ref := s.useGranted("stream", declared); ref != nil {
 		return nil, ref
 	}
 	largest := m.Streams[at].MaxFrame
+	if memberFrame > 0 {
+		largest = memberFrame
+	}
 	var granted []string
 	if s.cfg.Granted != nil {
 		granted, _, _ = s.cfg.Granted(id)

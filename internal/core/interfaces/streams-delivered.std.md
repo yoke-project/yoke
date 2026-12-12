@@ -160,3 +160,16 @@
 | **Precondition** | a stream that tolerates loss, on the ring, on a local-socket channel; a client reading the shared object, its lifeline connected |
 | **Action** | the stream is activated, and the client maps the ring and notes its wake word; the stream is stopped; it is activated again and the client notes the new ring's word; the delivery is released |
 | **Expected** | at the stop the first ring's word moves, and the lifeline's stop is already there to read; at the release the second ring's word moves, and the lifeline is already closed |
+
+## yoke:streams-delivered.13 — a member of a family is subscribed by its name, and the family is not
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/70.61 · arch/70-interface-surface/07 §Two acts, and they are not the same one |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a local channel; a unit whose Plugin declares the family `camera.video`, granted, with `usb-1` offered |
+| **Action** | `stream.subscribe` the member; then the family; then `camera.video.usb-2`, never offered |
+| **Expected** | the member is answered with a socket under its own subscribers' directory; the two others are refused `scope.undeclared`, each naming what was asked |
