@@ -65,6 +65,52 @@ type Stream struct {
 	// MaxFrame is the largest payload the stream emits, in bytes: MaxFrameDefault when the Manifest says
 	// nothing, at most MaxFrameCeiling.
 	MaxFrame int64
+	// Family is a kind of stream whose members the unit offers while it runs, each the stream <id>.<key>;
+	// Instances is how many at once, InstancesDefault when the Manifest says nothing.
+	Family    bool
+	Instances int
+	// Label is a media type the Core carries to a client and never reads; empty when the Manifest says
+	// nothing.
+	Label string
+	// StopsUnwatched asks the Core to stop the stream once it has flowed a while with no delivery.
+	StopsUnwatched bool
+}
+
+// The members a family may have at once, and the bounds of a member's key and of a label.
+const (
+	InstancesDefault = 8
+	InstancesCeiling = 64
+	KeyWidth         = 32
+	LabelCeiling     = 64
+)
+
+// Member is the stream identifier of a family's member: the family's identifier, a dot and the key.
+func Member(family, key string) string { return family + "." + key }
+
+// KeyOK is whether a key may name a family's member: [a-z0-9-], 1 to KeyWidth bytes.
+func KeyOK(key string) bool {
+	if len(key) < 1 || len(key) > KeyWidth {
+		return false
+	}
+	for _, r := range key {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-') {
+			return false
+		}
+	}
+	return true
+}
+
+// LabelOK is whether a label may be carried: printable ASCII, at most LabelCeiling bytes.
+func LabelOK(label string) bool {
+	if len(label) > LabelCeiling {
+		return false
+	}
+	for i := 0; i < len(label); i++ {
+		if label[i] < 0x20 || label[i] > 0x7e {
+			return false
+		}
+	}
+	return true
 }
 
 // The largest frame a stream may declare, and the one it has when it declares none.
@@ -229,7 +275,7 @@ func (c *checker) manifestShape() bool {
 		}
 		return c.str(v, joined(at, "id"), false)
 	}
-	list("streams", []string{"tolerates_loss", "tolerates_reorder", "max_frame"}, func(entry map[string]*node, at string) {
+	list("streams", []string{"tolerates_loss", "tolerates_reorder", "max_frame", "family", "instances", "label", "stops_unwatched"}, func(entry map[string]*node, at string) {
 		s := Stream{MaxFrame: MaxFrameDefault}
 		if v, ok := id(entry, at); ok {
 			if !nameOK(v) || v == "." || v == ".." {
@@ -254,6 +300,39 @@ func (c *checker) manifestShape() bool {
 			default:
 				s.MaxFrame = n
 			}
+		}
+		if v, there := entry["family"]; there {
+			s.Family, _ = c.boolean(v, joined(at, "family"))
+		}
+		if s.Family {
+			s.Instances = InstancesDefault
+		}
+		if v, there := entry["instances"]; there {
+			where := joined(at, "instances")
+			n, err := strconv.Atoi(v.text())
+			switch {
+			case !v.isScalar() || err != nil:
+				c.refuse("field.type", where, "%s is %q, not a number of members", where, v.text())
+			case !s.Family:
+				c.refuse("stream.family.instances", where, "the stream %s says how many members it has, and it is not a family", s.ID)
+			case n < 1 || n > InstancesCeiling:
+				c.refuse("stream.family.instances", where, "the family %s has %d members at once, and it is from 1 to %d", s.ID, n, InstancesCeiling)
+			default:
+				s.Instances = n
+			}
+		}
+		if v, there := entry["label"]; there {
+			where := joined(at, "label")
+			if label, ok := c.str(v, where, false); ok {
+				if !LabelOK(label) {
+					c.refuse("stream.label", where, "the label %q is not printable ASCII of at most %d bytes", label, LabelCeiling)
+				} else {
+					s.Label = label
+				}
+			}
+		}
+		if v, there := entry["stops_unwatched"]; there {
+			s.StopsUnwatched, _ = c.boolean(v, joined(at, "stops_unwatched"))
 		}
 		m.Streams = append(m.Streams, s)
 	})
@@ -412,6 +491,16 @@ func (c *checker) manifestJoins() bool {
 	var streams []string
 	for _, s := range m.Streams {
 		streams = append(streams, s.ID)
+	}
+	for _, f := range m.Streams {
+		if !f.Family {
+			continue
+		}
+		for i, s := range m.Streams {
+			if strings.HasPrefix(s.ID, f.ID+".") {
+				c.refuse("stream.family.shadowed", fmt.Sprintf("streams.%d.id", i), "the stream %s lies under the family %s, whose members are named %s.<key>", s.ID, f.ID, f.ID)
+			}
+		}
 	}
 	add("stream", "streams", streams)
 	add("command", "commands", m.Commands)

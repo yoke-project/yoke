@@ -393,3 +393,25 @@ func TestANeedsChannelIsOneOfThePathsThatMustFit(t *testing.T) {
 		}
 	}
 }
+
+// std: yoke:the-composition-document.13
+func TestAFamilysMemberIsMeasuredAtItsLongest(t *testing.T) {
+	h := host(t, "com.example.acq")
+	h.RuntimeRoot = "/run/y" // short, so that a family's identifier has room before the ceiling
+	unitName := "acq"
+	// The longest path is a member's subscriber: the family, a dot, a key of 32, then a subscriber.
+	fixed := len(h.RuntimeRoot) + len("/plugins/") + len(unitName) + len("/subscribers/") + len(".") + gate.KeyWidth + len("/") + gate.SubscriberWidth
+	for _, total := range []int{107, 108} {
+		family := strings.Repeat("f", total-fixed)
+		manifest := "manifest: 1\nid: com.example.acq\nprotocol: 1\nstreams: [ { id: " + family + ", family: true } ]\ncapabilities: [ { name: a, governs: { stream: " + family + " } } ]\n"
+		dir := scanned(t, map[string]string{"com.example.acq": manifest})
+		r, _ := started(t, "units:\n  "+unitName+": { kind: plugin, plugin: com.example.acq }\n", dir, h)
+		want := []string(nil)
+		if total == 108 {
+			want = []string{"socket.path.ceiling"}
+		}
+		if got := codes(r); !slices.Equal(got, want) {
+			t.Errorf("a family whose longest member path is %d gives %v, want %v", total, r.Findings, want)
+		}
+	}
+}
