@@ -253,6 +253,71 @@
 | **Action** | `stream.start` of it; then `emit-sized` on it of 1572864 bytes |
 | **Expected** | an observation `activated` naming the stream; the emission answered with no refusal; the delivery carrying one frame of sequence 1 whose payload is 1572864 bytes, byte i being i mod 251 |
 
+## yoke:plugin.23 — two members of a family are offered, started and read apart, each its own sequence
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/42.33 · specs/50.113 · specs/50.116 · specs/70.61 · arch/50-plugin-surface/07 §A family's members: offered by the unit, started by the Core |
+| **Level** | L2 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | the harness of case 8, granted everything; its Manifest declaring a family of two members that stops unwatched, where the suite names the feature `families`; the suite attached to `suite` |
+| **Action** | `offer` of the keys `one`, and `two` with the label `text/plain`; for each member, `stream.subscribe` and `stream.start` on the interface surface; `emit` of `a` on the first, of `b` and `c` on the second |
+| **Expected** | each offer answered with no refusal; the unit's record listing both members with their family, the second with its label; for each, an acknowledgement and an observation `activated` naming the member; the first delivery carrying `a` at sequence 1, the second `b` and `c` at 1 and 2 |
+
+## yoke:plugin.24 — an offer of a key twice, past the family's members, or of an unknown withdrawal is refused
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/50.114 · arch/50-plugin-surface/07 §A family's members: offered by the unit, started by the Core · arch/50-plugin-surface/08 §This surface's error codes |
+| **Level** | L2 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | the two members case 23 offered |
+| **Action** | `offer` of `one` again; `offer` of `three`; `withdraw` of `nine` |
+| **Expected** | `stream.member.offered`, `stream.family.full` and `stream.member.unknown`, each either answering the directive or observed `refused`; the Session going on |
+
+## yoke:plugin.25 — a withdrawal ends the member, and its delivery with it
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/50.115 · specs/70.62 · arch/70-interface-surface/07 §What ends a delivery |
+| **Level** | L2 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | the second member of case 23, flowing to the suite's delivery |
+| **Action** | `withdraw` of `two`; then `emit` on it |
+| **Expected** | the withdrawal answered with no refusal; the delivery ending; the unit's record no longer listing it; the emission refused `stream.inactive` |
+
+## yoke:plugin.26 — a member may not say a largest frame above its family's
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/50.114 · arch/50-plugin-surface/07 §A family's members: offered by the unit, started by the Core |
+| **Level** | L2 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | one member of the family offered, of two |
+| **Action** | `offer` of `three` with a `max_frame` one byte above the family's |
+| **Expected** | `stream.member.max_frame`, answering the directive or observed `refused`; nothing offered |
+
+## yoke:plugin.27 — a member started with no delivery stops unwatched
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/70.63 · arch/70-interface-surface/07 §A stream that stops when nobody watches · arch/95-reference/01 |
+| **Level** | L2 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | the family, which stops unwatched, with one member offered of two |
+| **Action** | `offer` of `three`; `stream.start` of it with no subscription; nothing, for the Core's figure and a margin |
+| **Expected** | an acknowledgement and an observation `activated`; then, after 10 s and within 20 s, an observation `stopped` naming it; the member still offered |
+
 ## yoke:plugin.21 — a question carries who asked, its deadline and its chain, and the unit states none of them
 
 | Field | Value |
