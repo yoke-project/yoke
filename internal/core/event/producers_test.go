@@ -19,6 +19,8 @@ var makes = map[string]string{
 	"unit.occurrence.reported":   "OccurrenceReported",
 	"unit.stream.activated":      "StreamActivated",
 	"unit.stream.stopped":        "StreamStopped",
+	"unit.stream.offered":        "StreamOffered",
+	"unit.stream.withdrawn":      "StreamWithdrawn",
 	"unit.command.issued":        "CommandIssued",
 	"unit.use.refused":           "UseRefused",
 	"unit.question.chained":      "QuestionChained",

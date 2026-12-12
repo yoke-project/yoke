@@ -67,6 +67,8 @@ type Session struct {
 	// Offered is every transport the unit's library offered at registration, beyond the ordered and the
 	// framed every library speaks.
 	Offered []pluginv1.Control_Activate_Transport
+	// Families are the Manifest's families, by identifier: what an offer of a member is checked against.
+	Families map[string]gate.Stream
 }
 
 // Admission decides registrations.
@@ -197,6 +199,14 @@ func (a *Admission) decide(req *pluginv1.RegisterRequest) (*pluginv1.RegisterRes
 			return nil, refuse(pluginv1.Stage_STAGE_DECLARATION_CONSISTENCY, pluginv1.Code_CODE_ADMISSION_CONSISTENCY_DIVERGENT, "the process declares %s %v, and its Manifest %v", listNames[i], got, lists(want)[i]), examined
 		}
 	}
+	// A family is offered, never assumed: a library that does not offer families cannot honour one.
+	if !req.GetFamilies() {
+		for _, s := range m.Streams {
+			if s.Family {
+				return nil, refuse(pluginv1.Stage_STAGE_DECLARATION_CONSISTENCY, pluginv1.Code_CODE_ADMISSION_CONSISTENCY_DIVERGENT, "the Manifest declares the family %s, and the process's library offers no families of streams", s.ID), examined
+			}
+		}
+	}
 	// 7 · authorisation, which cannot refuse: what is declared and authorised is granted.
 	granted, withheld, sc := intersect(m, p.Grants)
 	// 8 · unit conflict: one unit live twice, never one plugin running four times.
@@ -216,7 +226,8 @@ func (a *Admission) decide(req *pluginv1.RegisterRequest) (*pluginv1.RegisterRes
 	terms := &pluginv1.HeartbeatTerms{Interval: durationpb.New(composed.Policy.HeartbeatInterval), Tolerance: composed.Policy.HeartbeatTolerance}
 	a.live[req.Unit] = id
 	a.sessions[id] = &Session{ID: id, Unit: req.Unit, Plugin: req.Plugin, Granted: granted, Heartbeat: terms, Scope: sc,
-		Shared: slices.Contains(req.GetTransports(), pluginv1.Control_Activate_TRANSPORT_SHARED_OBJECT), Offered: slices.Clone(req.GetTransports())}
+		Shared: slices.Contains(req.GetTransports(), pluginv1.Control_Activate_TRANSPORT_SHARED_OBJECT), Offered: slices.Clone(req.GetTransports()),
+		Families: families(m)}
 	resp := &pluginv1.RegisterResponse{Outcome: pluginv1.RegisterResponse_OUTCOME_ACCEPTED, SessionId: id, Granted: granted, Heartbeat: terms}
 	if len(slices.Concat(lists(withheld)...)) > 0 {
 		resp.Outcome, resp.Withheld = pluginv1.RegisterResponse_OUTCOME_ACCEPTED_WITH_RESTRICTIONS, withheld
@@ -292,6 +303,17 @@ func intersect(m *gate.Manifest, grants []string) (granted, withheld *pluginv1.S
 		}
 	}
 	return granted, withheld, sc
+}
+
+// families are a Manifest's families, by identifier.
+func families(m *gate.Manifest) map[string]gate.Stream {
+	out := map[string]gate.Stream{}
+	for _, s := range m.Streams {
+		if s.Family {
+			out[s.ID] = s
+		}
+	}
+	return out
 }
 
 // sessionIdentity is 32 random bytes: a secret a message carries in place of a credential.

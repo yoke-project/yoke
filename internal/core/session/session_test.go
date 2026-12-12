@@ -39,6 +39,10 @@ type harness struct {
 	// incarnation is the life every Session admitted here belongs to.
 	incarnation uint64
 	published   []event.Event
+	// withdrawn are the members the Session said were withdrawn, in order.
+	withdrawn []string
+	// families are what a Session admitted here declares; none unless a case says so.
+	families map[string]session.Family
 }
 
 // publishedEvents is what the Session had the Core publish.
@@ -81,6 +85,11 @@ func newHarness(t *testing.T) *harness {
 			defer h.mu.Unlock()
 			h.published = append(h.published, e)
 		},
+		Withdrawn: func(unitID, stream string) {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			h.withdrawn = append(h.withdrawn, unitID+" "+stream)
+		},
 		Log: slog.New(slog.NewTextHandler(h.log, nil)),
 	})
 	dir, _ := os.MkdirTemp("", "ys")
@@ -111,7 +120,7 @@ func (h *harness) admit(id, unitID string, interval time.Duration, tolerance uin
 func (h *harness) admitScoped(id, unitID string, interval time.Duration, tolerance uint32, sc *scope.Scope) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.issued[id] = session.Admitted{Unit: unitID, Incarnation: h.incarnation, Interval: interval, Tolerance: tolerance, Scope: sc}
+	h.issued[id] = session.Admitted{Unit: unitID, Incarnation: h.incarnation, Interval: interval, Tolerance: tolerance, Scope: sc, Families: h.families}
 }
 
 // everything is the scope the tests' unit is granted: what they send, and nothing else.

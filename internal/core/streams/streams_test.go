@@ -305,3 +305,44 @@ func TestEachRouteThatEndsAStreamRemovesItsTransport(t *testing.T) {
 		t.Errorf("the unit still has %v open", active)
 	}
 }
+
+// std: yoke:a-streams-transport.16
+func TestAWithdrawnMemberStopsAndItsDeliveriesEnd(t *testing.T) {
+	b := newBench(t)
+	member, other := "camera.video.usb-1", "camera.video.usb-2"
+	_, address, err := b.svc.Open("acquire", 2, member, streams.Tolerances{Loss: true}, streams.Offers{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var mu sync.Mutex
+	var released []string
+	feed := func(stream string) {
+		b.svc.Feed("acquire", stream, func(streams.Frame) {}, func() {
+			mu.Lock()
+			defer mu.Unlock()
+			released = append(released, stream)
+		})
+	}
+	feed(member)
+	feed(other)
+	b.svc.Withdraw("acquire", member)
+	// A member offered and never started is withdrawn too: nothing stops, and its deliveries end.
+	b.svc.Withdraw("acquire", other)
+	if _, err := os.Stat(address); err == nil {
+		t.Errorf("%s is still there", address)
+	}
+	mu.Lock()
+	got := slices.Clone(released)
+	mu.Unlock()
+	if !slices.Equal(got, []string{member, other}) {
+		t.Errorf("released %v, want both deliveries", got)
+	}
+	events := b.events()
+	if len(events) != 1 || events[0].Type != "unit.stream.stopped" || events[0].Severity != 10 ||
+		string(events[0].Detail) != `{"reason":"withdrawn","stream":"camera.video.usb-1"}` {
+		t.Errorf("published %+v", events)
+	}
+	if active := b.svc.Active("acquire"); len(active) != 0 {
+		t.Errorf("the unit still has %v open", active)
+	}
+}

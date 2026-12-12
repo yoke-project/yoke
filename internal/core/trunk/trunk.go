@@ -788,9 +788,15 @@ func pluginChannel(st *State) Channel {
 			if st.Supervisor != nil {
 				incarnation = uint64(st.Supervisor.Status(s.Unit).Incarnation)
 			}
+			families := map[string]session.Family{}
+			for id, f := range s.Families {
+				families[id] = session.Family{Instances: f.Instances, MaxFrame: f.MaxFrame, Label: f.Label}
+			}
 			return session.Admitted{Unit: s.Unit, Incarnation: incarnation, Interval: s.Heartbeat.GetInterval().AsDuration(),
-				Tolerance: s.Heartbeat.GetTolerance(), Scope: s.Scope}, true
+				Tolerance: s.Heartbeat.GetTolerance(), Scope: s.Scope, Families: families}, true
 		},
+		// A member the unit withdrew is stopped where it flows, and its deliveries end.
+		Withdrawn: transports.Withdraw,
 		Observe: func(id string, in unit.Input) {
 			// A Session that ends takes every stream with it, before its machine concludes anything.
 			if _, ended := in.(unit.SessionEnded); ended {
@@ -1001,6 +1007,22 @@ func (s held) Offers(unitID string) streams.Offers {
 		return streams.Offers{}
 	}
 	return streams.OffersOf(admitted.Offered)
+}
+
+// Member is a member of one of the unit's families its Session offered.
+func (s held) Member(unitID, stream string) (session.Offered, bool) {
+	if s.st.Session == nil {
+		return session.Offered{}, false
+	}
+	return s.st.Session.Member(unitID, stream)
+}
+
+// Offered are the members the unit's Session offered; none where it holds none.
+func (s held) Offered(unitID string) []session.Offered {
+	if s.st.Session == nil {
+		return nil
+	}
+	return s.st.Session.Offered(unitID)
 }
 
 func (s held) Open(unitID string) bool {

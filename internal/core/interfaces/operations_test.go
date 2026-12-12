@@ -11,6 +11,7 @@ import (
 	"os/user"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -65,6 +66,28 @@ type fakeSessions struct {
 	asked   []*pluginv1.Query_Question
 	// offers is what every unit's library offered; nothing unless a case says so.
 	offers streams.Offers
+	// members are the members of families offered, by unit and stream; none unless a case says so.
+	members map[string]session.Offered
+}
+
+func (f *fakeSessions) Member(id, stream string) (session.Offered, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	o, ok := f.members[id+"/"+stream]
+	return o, ok
+}
+
+func (f *fakeSessions) Offered(id string) []session.Offered {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var out []session.Offered
+	for k, o := range f.members {
+		if strings.HasPrefix(k, id+"/") {
+			out = append(out, o)
+		}
+	}
+	slices.SortFunc(out, func(a, b session.Offered) int { return strings.Compare(a.Stream, b.Stream) })
+	return out
 }
 
 func (f *fakeSessions) Offers(string) streams.Offers { return f.offers }
@@ -131,7 +154,8 @@ func actingOn(t *testing.T) *acting {
 	transports := streams.New(streams.Config{Root: r, Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Publish: w.publish})
 	t.Cleanup(func() { transports.CloseAll("acquire", streams.UnitExited) })
 	manifest := &gate.Manifest{ID: "com.example.station", Commands: []string{"calibrate", "zero"}, Queries: []string{"head-status"},
-		Streams: []gate.Stream{{ID: "station.spectra"}, {ID: "station.preview", ToleratesLoss: true}}}
+		Streams: []gate.Stream{{ID: "station.spectra"}, {ID: "station.preview", ToleratesLoss: true},
+			{ID: "camera.video", Family: true, Instances: 8, MaxFrame: 4 << 20, Label: "image/jpeg"}}}
 	b, err := interfaces.BindServing(r, "", mode, []gate.Channel{{Name: "panel", Transport: "local", Clients: "single"}}, func(ch gate.Channel) interfacev1.InterfaceServer {
 		return interfaces.NewSurface(interfaces.Config{
 			Channel: ch, Bus: w.bus, Publish: w.publish, Units: bench{}, Sessions: sessions, Transports: transports, Wait: 200 * time.Millisecond,
@@ -256,5 +280,38 @@ func TestAuthenticateSaysWhoTheChannelEstablished(t *testing.T) {
 	me, _ := user.LookupId(strconv.Itoa(os.Getuid()))
 	if got := f.GetAnswer().GetAuthenticate(); got.GetAccount() != me.Username || got.GetToken() != "" {
 		t.Errorf("authenticate was answered %v", f)
+	}
+}
+
+// std: yoke:channel-operations.07
+func TestAClientStartsAMemberOfAFamilyAndNeverTheFamily(t *testing.T) {
+	a := actingOn(t)
+	start := func(name string) *interfacev1.Request {
+		return &interfacev1.Request{Version: 1, Operation: &interfacev1.Request_StreamStart{StreamStart: &interfacev1.UnitStream{Unit: "acquire", Stream: name}}}
+	}
+	for _, name := range []string{"camera.video", "camera.video.usb-1"} {
+		if ref := a.answerTo(t, "start "+name, start(name)).GetRefusal(); ref.GetCode() != "scope.undeclared" || ref.GetItem() != name {
+			t.Errorf("starting %s was refused %v", name, ref)
+		}
+	}
+	a.sessions.mu.Lock()
+	a.sessions.members = map[string]session.Offered{"acquire/camera.video.usb-1": {Stream: "camera.video.usb-1", Family: "camera.video", Key: "usb-1", MaxFrame: 1 << 20, Label: "image/jpeg"}}
+	a.sessions.mu.Unlock()
+	if f := a.answerTo(t, "start member", start("camera.video.usb-1")); f.GetAnswer().GetStreamStart().GetOutcome() != interfacev1.Acknowledged_OUTCOME_DONE {
+		t.Fatalf("the member's start was answered %v", f)
+	}
+	a.sessions.mu.Lock()
+	handed := slices.Clone(a.sessions.handed)
+	a.sessions.mu.Unlock()
+	if len(handed) != 1 || handed[0].GetActivate().GetStream() != "camera.video.usb-1" {
+		t.Errorf("the unit was handed %v", handed)
+	}
+	read := a.answerTo(t, "read", &interfacev1.Request{Version: 1, Operation: &interfacev1.Request_Read{Read: &interfacev1.Read{Kind: "unit", Identity: "acquire"}}})
+	var offered []*interfacev1.OfferedStream
+	for _, r := range read.GetAnswer().GetRead().GetRecords() {
+		offered = append(offered, r.GetUnit().GetObserved().GetOffered()...)
+	}
+	if len(offered) != 1 || offered[0].GetStream() != "camera.video.usb-1" || offered[0].GetFamily() != "camera.video" || offered[0].GetLabel() != "image/jpeg" {
+		t.Errorf("the unit's record says it offers %v", offered)
 	}
 }

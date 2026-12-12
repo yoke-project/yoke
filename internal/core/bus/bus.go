@@ -76,6 +76,12 @@ func levelOf(e event.Event) level {
 		json.Unmarshal(e.Detail, &d)
 		return level{"unit.stream", e.Subject.Kind, e.Subject.ID, d.Stream}
 	}
+	// A family's member is a second level of its own, whose two values are offered and withdrawn.
+	if e.Type == "unit.stream.offered" || e.Type == "unit.stream.withdrawn" {
+		var d struct{ Stream string }
+		json.Unmarshal(e.Detail, &d)
+		return level{"unit.stream.member", e.Subject.Kind, e.Subject.ID, d.Stream}
+	}
 	return level{typ: e.Type, kind: e.Subject.Kind, id: e.Subject.ID}
 }
 

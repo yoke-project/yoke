@@ -104,7 +104,17 @@ const (
 	Asked        = "asked"
 	SessionEnded = "session ended"
 	UnitExited   = "unit exited"
+	// Withdrawn is a family's member the unit withdrew: the name no longer exists.
+	Withdrawn = "withdrawn"
+	// Unwatched is a stream declaring stops_unwatched that flowed a while with no delivery.
+	Unwatched = "unwatched"
 )
+
+// routine is whether a stop is one nobody need be told about as notable: asked, or a consequence of what
+// was declared or offered.
+func routine(reason string) bool {
+	return reason == Asked || reason == Withdrawn || reason == Unwatched
+}
 
 // header is a frame's: the sequence and the sender's clock, little-endian.
 const header = 16
@@ -581,6 +591,35 @@ func (s *Service) Close(unitID, stream, reason string) bool {
 	return true
 }
 
+// Withdraw ends a family's member the unit withdrew: its transport, where it flows, stops with reason
+// Withdrawn, and every delivery of it is released rather than kept, since the name no longer exists.
+func (s *Service) Withdraw(unitID, stream string) {
+	k := key{unitID, stream}
+	s.mu.Lock()
+	f, open := s.open[k]
+	delete(s.open, k)
+	var released []*feed
+	for fd := range s.feeds {
+		if fd.key == k {
+			released = append(released, fd)
+		}
+	}
+	s.mu.Unlock()
+	if open {
+		s.remove(f, Withdrawn)
+	}
+	s.mu.Lock()
+	for _, fd := range released {
+		delete(s.feeds, fd)
+	}
+	s.mu.Unlock()
+	for _, fd := range released {
+		if fd.released != nil {
+			fd.released()
+		}
+	}
+}
+
 // Discard removes a transport through which nothing ever flowed, publishing nothing: an activation the
 // unit refused or never received.
 func (s *Service) Discard(unitID, stream string) {
@@ -647,7 +686,7 @@ func (s *Service) remove(f *flow, reason string) {
 	}
 	s.cfg.Log.Info("stream", "unit", f.unit, "stream", f.stream, "event", "stopped", "reason", reason, "read", f.read.Load(), "relayed", f.relayed.Load())
 	if s.cfg.Publish != nil {
-		s.cfg.Publish(event.StreamStopped(f.unit, f.incarnation, f.stream, reason, reason == Asked))
+		s.cfg.Publish(event.StreamStopped(f.unit, f.incarnation, f.stream, reason, routine(reason)))
 	}
 }
 

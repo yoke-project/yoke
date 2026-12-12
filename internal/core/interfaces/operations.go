@@ -248,21 +248,29 @@ func (s *Surface) stream(id, stream string) (streams.Tolerances, uint64, *interf
 	if ref != nil {
 		return streams.Tolerances{}, 0, ref
 	}
-	if s.cfg.Use != nil && !slices.Contains(s.cfg.Use.Streams, stream) {
+	// A family's member is named by the unit's offer, and is its family's for everything declared.
+	declared, maxFrame := stream, int64(0)
+	if o, offered := s.cfg.Sessions.Member(id, stream); offered {
+		declared, maxFrame = o.Family, o.MaxFrame
+	}
+	if s.cfg.Use != nil && !slices.Contains(s.cfg.Use.Streams, declared) {
 		return streams.Tolerances{}, 0, s.usedRefusal("stream", stream, aboutItem("use.undeclared", stream, "the need "+s.cfg.Use.Need+" of "+s.cfg.Use.Unit+" does not use the stream "+stream))
 	}
-	i := slices.IndexFunc(m.Streams, func(d gate.Stream) bool { return d.ID == stream })
-	if i < 0 {
-		return streams.Tolerances{}, 0, aboutItem("scope.undeclared", stream, stream+" was never declared by the unit's Plugin")
+	i := slices.IndexFunc(m.Streams, func(d gate.Stream) bool { return d.ID == declared })
+	if i < 0 || m.Streams[i].Family && declared == stream {
+		return streams.Tolerances{}, 0, aboutItem("scope.undeclared", stream, stream+" was never declared by the unit's Plugin, nor offered as a member of one of its families")
 	}
-	if ref := s.useGranted("stream", stream); ref != nil {
+	if ref := s.useGranted("stream", declared); ref != nil {
 		return streams.Tolerances{}, 0, ref
 	}
 	incarnation, ref := s.reachable(id)
 	if ref != nil {
 		return streams.Tolerances{}, 0, ref
 	}
-	return streams.Tolerances{Loss: m.Streams[i].ToleratesLoss, Reorder: m.Streams[i].ToleratesReorder, MaxFrame: m.Streams[i].MaxFrame}, incarnation, nil
+	if maxFrame == 0 {
+		maxFrame = m.Streams[i].MaxFrame
+	}
+	return streams.Tolerances{Loss: m.Streams[i].ToleratesLoss, Reorder: m.Streams[i].ToleratesReorder, MaxFrame: maxFrame}, incarnation, nil
 }
 
 func done() *interfacev1.Acknowledged {

@@ -102,6 +102,11 @@ func (c *Core) unitRecord(id string) *administrativev1.UnitRecord {
 	if c.Streams != nil {
 		r.Observed.Streams = c.Streams.Active(id)
 	}
+	if c.Sessions != nil {
+		for _, o := range c.Sessions.Offered(id) {
+			r.Observed.Offered = append(r.Observed.Offered, &administrativev1.OfferedStream{Stream: o.Stream, Family: o.Family, Label: o.Label})
+		}
+	}
 	if st.HasCondition {
 		r.Observed.Condition = &administrativev1.Condition{Grade: uint32(st.Condition.Grade), Line: st.Condition.Line, Since: stamp(st.ConditionSince)}
 	}

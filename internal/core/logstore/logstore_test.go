@@ -287,6 +287,8 @@ func TestEveryDeclaredTypeIsKeptAsAnEntry(t *testing.T) {
 		"unit.occurrence.reported":   event.OccurrenceReported("acquire", 2, &pluginv1.Event{Occurrence: "calibration.drift", Severity: 40}),
 		"unit.stream.activated":      event.StreamActivated("acquire", 2, "station.spectra"),
 		"unit.stream.stopped":        event.StreamStopped("acquire", 2, "station.spectra", "asked", true),
+		"unit.stream.offered":        event.StreamOffered("acquire", 2, "camera.video.usb-1", "camera.video", "image/jpeg"),
+		"unit.stream.withdrawn":      event.StreamWithdrawn("acquire", 2, "camera.video.usb-1", "camera.video", "withdrawn"),
 		"unit.command.issued":        event.CommandIssued("acquire", 2, "calibrate", event.Actor{Class: event.ByOperator, Person: "ada"}),
 		"unit.use.refused":           event.UseRefused("acquire", 2, "source", "command", "calibrate", "use.command"),
 		"unit.question.chained":      event.QuestionChained("acquire", 2, "c0ffee", "unit:archive", "head-status"),

@@ -553,3 +553,44 @@ func TestTheTransportsALibraryOffersAreKeptWithItsSession(t *testing.T) {
 		t.Errorf("the Session of a library that offers nothing says it offers the shared object")
 	}
 }
+
+const camera = `
+manifest: 1
+id: com.yoke.camera
+protocol: 1
+streams:
+  - { id: camera.video, family: true, instances: 4, label: image/jpeg }
+  - id: camera.previews
+capabilities:
+  - { name: stream.video.publish, governs: { stream: camera.video } }
+  - { name: stream.previews.publish, governs: { stream: camera.previews } }
+`
+
+// std: yoke:admission.16
+func TestALibraryThatOffersNoFamiliesIsRefusedAManifestDeclaringOne(t *testing.T) {
+	b := newBench(t, false)
+	b.manifest(t, camera)
+	ask := func(unitID string, families bool) *pluginv1.RegisterRequest {
+		b.units[unitID] = admission.Composed{Plugin: "com.yoke.camera", Policy: gate.Defaults()}
+		return &pluginv1.RegisterRequest{Plugin: "com.yoke.camera", Unit: unitID, Token: b.tokens.Issue(unitID), Protocol: 1,
+			ArtifactVersion: "0.3.0", Language: "rust", SdkLine: "yoke-sdk-rust 0.11.0", Families: families,
+			Declared: &pluginv1.Surface{Capabilities: []string{"stream.video.publish", "stream.previews.publish"}, Streams: []string{"camera.video", "camera.previews"}}}
+	}
+	refusedAt(t, b.register(t, ask("old", false)), pluginv1.Stage_STAGE_DECLARATION_CONSISTENCY, "admission.consistency.divergent")
+	resp := b.register(t, ask("new", true))
+	accepted(t, resp)
+	s, _ := b.a.Lookup(resp.SessionId)
+	if s == nil {
+		t.Fatal("no Session was kept")
+	}
+	f, ok := s.Families["camera.video"]
+	if !ok || len(s.Families) != 1 || f.Instances != 4 || f.Label != "image/jpeg" {
+		t.Errorf("the Session's families are %+v", s.Families)
+	}
+	// A library that offers families and declares none is admitted alike.
+	accepted(t, b.register(t, func() *pluginv1.RegisterRequest {
+		r := request("a", b.compose("a", plugin))
+		r.Families = true
+		return r
+	}()))
+}

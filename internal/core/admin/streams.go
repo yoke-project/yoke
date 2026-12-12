@@ -27,11 +27,19 @@ func (c *Core) stream(id, stream string) (streams.Tolerances, uint64, *administr
 		return streams.Tolerances{}, 0, ref
 	}
 	plugin, _ := c.Units.Plugin(id)
+	// A family's member is named by the unit's offer, and is its family's for everything declared.
+	name, maxFrame := stream, int64(0)
+	if o, offered := c.Sessions.Member(id, stream); offered {
+		name, maxFrame = o.Family, o.MaxFrame
+	}
 	var declared *streams.Tolerances
 	if m, ok := c.Manifest(plugin); ok && plugin != "" {
 		for _, s := range m.Streams {
-			if s.ID == stream {
+			if s.ID == name && (!s.Family || name != stream) {
 				declared = &streams.Tolerances{Loss: s.ToleratesLoss, Reorder: s.ToleratesReorder, MaxFrame: s.MaxFrame}
+				if maxFrame > 0 {
+					declared.MaxFrame = maxFrame
+				}
 			}
 		}
 	}

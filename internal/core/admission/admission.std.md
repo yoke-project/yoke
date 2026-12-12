@@ -199,3 +199,16 @@
 | **Precondition** | a Manifest using, through its need `accounts`, the question `oauth.token` and the stream `oauth.status`, each governed by its own capability; a grant of the question's capability alone |
 | **Action** | compute the grant |
 | **Expected** | the scope grants the use of `oauth.token` through `accounts`, withholds the use of `oauth.status`, and declares nothing of another need |
+
+## yoke:admission.16 — a library that offers no families is refused a Manifest declaring one
+
+| Field | Value |
+| --- | --- |
+| **Cites** | specs/50.113 · arch/50-plugin-surface/08 §The registration exchange · arch/50-plugin-surface/03 §Nine stages, in order |
+| **Level** | L1 |
+| **Method** | test |
+| **Not applicable in** | — |
+| **Label** | blocking |
+| **Precondition** | a Manifest declaring the family `camera.video` of four members labelled `image/jpeg`, and the stream `camera.previews`; the station's Manifest, declaring no family |
+| **Action** | admit a unit of the first whose library does not say it offers families, one whose library does, and a unit of the station whose library does |
+| **Expected** | the first is refused at the consistency stage, `admission.consistency.divergent`; the second is accepted and its Session carries the family, with its members' ceiling and label, and nothing else; the third is accepted: saying so asks nothing of a Manifest |

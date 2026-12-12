@@ -18,6 +18,7 @@ import (
 	"github.com/yoke-project/yoke/internal/core/bus"
 	"github.com/yoke-project/yoke/internal/core/event"
 	"github.com/yoke-project/yoke/internal/core/peer"
+	"github.com/yoke-project/yoke/internal/core/session"
 	"github.com/yoke-project/yoke/internal/core/streams"
 	"github.com/yoke-project/yoke/internal/core/supervisor"
 	"github.com/yoke-project/yoke/internal/core/unit"
@@ -130,6 +131,10 @@ type Sessions interface {
 	Offers(unit string) streams.Offers
 	Instruct(ctx context.Context, unit string, c *pluginv1.Control) (*pluginv1.Ack, error)
 	Ask(ctx context.Context, unit string, q *pluginv1.Query_Question) (*pluginv1.Query_Answer, error)
+	// Member is a member of one of a unit's families its Session offered, and false for any other.
+	Member(unit, stream string) (session.Offered, bool)
+	// Offered are the members a unit's Session offered.
+	Offered(unit string) []session.Offered
 }
 
 // Transports are the streams' own transports.
